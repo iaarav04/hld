@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HLD Session 1 — Part 1 | Foundational Topics</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f9fafb;
+    --bg-softer: #f3f4f6;
+    --text: #1f2937;
+    --text-strong: #0f172a;
+    --text-muted: #4b5563;
+    --text-faint: #6b7280;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --yellow: #d97706;
+    --yellow-bg: #fffbeb;
+    --purple: #9333ea;
+    --purple-bg: #faf5ff;
+    --orange: #ea580c;
+    --orange-bg: #fff7ed;
+    --orange-text: #9a3412;
+    --code-text: #be185d;
+    --grey: #6b7280;
+    --grey-bg: #f9fafb;
+  }
+
+  html { font-size: 18px; scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern", "liga", "calt";
+  }
+
+  /* ---------------- HEADER ---------------- */
+  header {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header a.back {
+    color: var(--blue);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+  header a.back:hover { background: var(--bg-softer); }
+  header h1 {
+    color: var(--text-strong);
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-left: 4px;
+    letter-spacing: -0.01em;
+  }
+  header .badge {
+    background: var(--bg-softer);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  header .part-badge {
+    background: #ede9fe;
+    border-color: #c4b5fd;
+    color: #6d28d9;
+  }
+  header .spacer { flex: 1; }
+
+  /* ---------------- LAYOUT ---------------- */
+  .layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    max-width: 1600px;
+    margin: 0 auto;
+    gap: 80px;
+    padding: 0 40px 0 32px;
+  }
+
+  /* ---------------- TOC ---------------- */
+  .toc {
+    position: sticky;
+    top: 72px;
+    align-self: start;
+    padding: 40px 0;
+    max-height: calc(100vh - 72px);
+    overflow-y: auto;
+    font-size: 0.88rem;
+  }
+  .toc h3 {
+    color: var(--text-faint);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    margin-bottom: 14px;
+    font-weight: 700;
+    padding-left: 12px;
+  }
+  .toc a {
+    display: block;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    margin-bottom: 1px;
+    line-height: 1.5;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .toc a:hover {
+    background: var(--bg-soft);
+    color: var(--blue);
+    border-left-color: var(--blue);
+  }
+  .toc a.sub {
+    padding-left: 26px;
+    font-size: 0.82rem;
+    color: var(--text-faint);
+  }
+
+  /* ---------------- CONTAINER ---------------- */
+  .container {
+    padding: 40px 0 96px;
+    max-width: 920px;
+    width: 100%;
+    margin-left: 0;
+  }
+  section {
+    margin-bottom: 64px;
+    scroll-margin-top: 80px;
+  }
+  section:last-of-type { margin-bottom: 32px; }
+
+  /* ---------------- TYPOGRAPHY ---------------- */
+  h2 {
+    color: var(--text-strong);
+    font-size: 1.85rem;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--border);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+  h3 {
+    color: var(--text-strong);
+    font-size: 1.32rem;
+    margin: 40px 0 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+  }
+  h3:first-child { margin-top: 0; }
+  h4 {
+    color: var(--text-strong);
+    font-size: 1.05rem;
+    margin: 28px 0 12px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+
+  p {
+    color: var(--text);
+    margin-bottom: 18px;
+    font-size: 1.02rem;
+  }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--text-strong); font-weight: 600; }
+  em { color: var(--text-muted); font-style: italic; }
+
+  ul, ol {
+    padding-left: 26px;
+    margin-bottom: 20px;
+  }
+  li {
+    margin-bottom: 10px;
+    color: var(--text);
+    padding-left: 4px;
+  }
+  li:last-child { margin-bottom: 0; }
+  li strong { color: var(--text-strong); }
+  li ul, li ol { margin-top: 10px; margin-bottom: 0; }
+
+  /* ---------------- TABLES ---------------- */
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 24px 0;
+    font-size: 0.95rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  th {
+    background: var(--bg-soft);
+    color: var(--text-strong);
+    padding: 14px 18px;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  td {
+    padding: 14px 18px;
+    vertical-align: top;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    line-height: 1.6;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #fcfcfd; }
+
+  /* ---------------- MERMAID ---------------- */
+  .mermaid {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    margin: 28px 0;
+    text-align: center;
+  }
+
+  /* ---------------- CALLOUTS ---------------- */
+  .mistake, .tip, .mental, .debate, .insight, .story {
+    border-radius: 10px;
+    padding: 22px 26px 22px 26px;
+    margin: 28px 0;
+    position: relative;
+    border: 1px solid transparent;
+  }
+  .mistake::before, .tip::before, .mental::before,
+  .debate::before, .insight::before, .story::before {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+    color: #ffffff;
+  }
+  .mistake p, .tip p, .mental p, .debate p, .insight p, .story p {
+    margin: 0;
+    color: var(--text);
+  }
+  .mistake p + p, .tip p + p, .mental p + p,
+  .debate p + p, .insight p + p, .story p + p { margin-top: 12px; }
+  .mistake ul, .tip ul, .mental ul, .debate ul, .insight ul, .story ul {
+    margin: 12px 0 0;
+    padding-left: 22px;
+  }
+
+  .mistake { background: #fef2f2; border-color: #fecaca; }
+  .mistake::before { content: "Pitfall"; background: var(--red); }
+
+  .tip { background: #f0fdf4; border-color: #bbf7d0; }
+  .tip::before { content: "Tip"; background: var(--green); }
+
+  .mental { background: #eff6ff; border-color: #bfdbfe; }
+  .mental::before { content: "Mental Model"; background: var(--blue); }
+
+  .debate { background: #fffbeb; border-color: #fde68a; }
+  .debate::before { content: "Discussion"; background: var(--yellow); }
+
+  .insight { background: #faf5ff; border-color: #e9d5ff; }
+  .insight::before { content: "Insight"; background: var(--purple); }
+
+  .story { background: #f9fafb; border-color: #e5e7eb; }
+  .story::before { content: "Story"; background: var(--grey); }
+  .story p { font-style: italic; color: #374151; }
+
+  /* ---------------- QUOTE ---------------- */
+  .quote {
+    color: var(--orange-text);
+    font-style: italic;
+    font-size: 1.1rem;
+    padding: 28px 32px 28px 72px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    margin: 28px 0;
+    border-radius: 10px;
+    line-height: 1.7;
+    position: relative;
+  }
+  .quote::before {
+    content: "“";
+    position: absolute;
+    top: 14px;
+    left: 22px;
+    font-size: 3.4rem;
+    font-weight: 700;
+    color: #fb923c;
+    line-height: 1;
+    font-style: normal;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  /* ---------------- CODE ---------------- */
+  pre {
+    margin: 20px 0;
+    border-radius: 10px;
+    overflow-x: auto;
+    background: #0d1117;
+  }
+  code.hljs {
+    font-size: 0.9rem;
+    padding: 20px 24px !important;
+    border-radius: 10px !important;
+    line-height: 1.6;
+    font-family: "SF Mono", "Monaco", Consolas, "Liberation Mono", monospace;
+  }
+  code:not(.hljs) {
+    background: var(--bg-softer);
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 0.92em;
+    color: var(--code-text);
+    font-family: "SF Mono", "Monaco", Consolas, "Liberation Mono", monospace;
+    font-weight: 500;
+  }
+
+  /* ---------------- KEY TAKEAWAY ---------------- */
+  .key-takeaway {
+    background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%);
+    border: 1px solid #bae6fd;
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 32px 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .key-takeaway h4 {
+    margin-top: 0;
+    color: #0369a1;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    margin-bottom: 14px;
+    font-weight: 700;
+    display: inline-block;
+    padding: 5px 12px;
+    background: #ffffff;
+    border-radius: 999px;
+    border: 1px solid #bae6fd;
+  }
+  .key-takeaway p { font-size: 1rem; }
+  .key-takeaway p:last-child { margin-bottom: 0; }
+  .key-takeaway ul, .key-takeaway ol { margin-bottom: 0; padding-left: 22px; }
+  .key-takeaway li { margin-bottom: 8px; }
+
+  /* ---------------- BOTTOM NAV ---------------- */
+  nav.bottom {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 72px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+  }
+  nav.bottom a {
+    color: var(--blue);
+    text-decoration: none;
+    padding: 12px 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: all 0.15s;
+  }
+  nav.bottom a:hover {
+    background: var(--blue-bg);
+    border-color: var(--blue);
+  }
+
+  /* ---------------- RESPONSIVE ---------------- */
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; gap: 0; padding: 0 24px; }
+    .toc { display: none; }
+    .container { padding: 32px 0 64px; max-width: 100%; }
+    h2 { font-size: 1.55rem; }
+    h3 { font-size: 1.2rem; }
+    html { font-size: 17px; }
+    header { padding: 14px 20px; }
+    header h1 { font-size: 1rem; }
+  }
+
+  @media (max-width: 600px) {
+    html { font-size: 16px; }
+    header { gap: 8px; }
+    header .badge { display: none; }
+    header h1 { font-size: 0.95rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="../index.html" class="back">&larr; HLD Home</a>
+  <h1>Foundational Topics — Session 1</h1>
+  <span class="spacer"></span>
+  <span class="badge">HLD</span>
+  <span class="badge part-badge">Part 1 of 3</span>
+</header>
+
+<div class="layout">
+  <aside class="toc">
+    <h3>On This Page</h3>
+    <a href="#overview">Session Overview</a>
+    <a href="#course-intro">1. How to Get Most Out</a>
+    <a href="#approaches">2. Two Approaches</a>
+    <a href="#core-principle">3. The Core Principle</a>
+    <a href="#online-offline">4. Online/Offline Indicator</a>
+    <a href="#oo-schema" class="sub">↳ Database schema</a>
+    <a href="#oo-api" class="sub">↳ API design</a>
+    <a href="#oo-update" class="sub">↳ Pull vs Push</a>
+    <a href="#oo-storage" class="sub">↳ Storage estimation</a>
+    <a href="#oo-optimize" class="sub">↳ Absence = offline</a>
+    <a href="#oo-cron" class="sub">↳ Cron vs DB TTL</a>
+    <a href="#oo-redis-dynamo" class="sub">↳ Redis vs DynamoDB</a>
+    <a href="#oo-vendor" class="sub">↳ Vendor lock-in</a>
+    <a href="#oo-scale" class="sub">↳ Scale bottleneck</a>
+    <a href="#part1-summary">Part 1 Summary</a>
+  </aside>
+
+  <main class="container">
+
+    <section id="overview">
+      <h2>Session Overview</h2>
+      <p>This is the foundational session that sets the tone for the entire HLD cohort. The instructor's philosophy throughout: <strong>don't draw boxes — go into implementation details.</strong> Every decision must be justified.</p>
+
+      <div class="key-takeaway">
+        <h4>Topics In This Part</h4>
+        <ol>
+          <li>How to get the most out of the course (commitments, mindset)</li>
+          <li>Two approaches to system design — Spiral vs Incremental</li>
+          <li>The single most important principle — understand core properties first</li>
+          <li>Complete deep-dive: Designing Online/Offline indicator from scratch</li>
+        </ol>
+      </div>
+
+      <div class="quote">"I don't believe in drawing boxes. I believe in going into the intricate details of the system, which is what makes us better. Drawing boxes you can do as a kid."</div>
+    </section>
+
+    <section id="course-intro">
+      <h2>1. How to Get Most Out of the Course</h2>
+
+      <h3>Live Participation Is Non-Negotiable</h3>
+      <p>The sessions are <strong>active brainstorming</strong> sessions — not pre-recorded monologues. Joining live rewires your brain to think systematically rather than memorize "question-answer" pairs.</p>
+
+      <div class="quote">"I never talk about interviews. I don't believe anyone should prepare for interviews. I want everyone to feel the joy of engineering."</div>
+
+      <h3>Two Goals Of This Course</h3>
+      <ol>
+        <li><strong>Feel the joy of engineering</strong></li>
+        <li><strong>Build intuition</strong> to design any system in the world using first principles + simple designs that scale</li>
+      </ol>
+
+      <h3>Things To Do Religiously</h3>
+
+      <h4>i) New Terms — Make Notes</h4>
+      <p>The instructor doesn't use jargon, but technical terms have names — <strong>sharding</strong>, <strong>consistent hashing</strong>, etc. When you hear something new, note it and read about it later.</p>
+
+      <h4>ii) Revise Regularly</h4>
+      <p>Each week builds on the previous. By 7th week (designing Flash Sale, Message Brokers), you'll see how everything connects.</p>
+      <div class="insight">
+        <p>"Flash sale will take 10 minutes max to design. It's that simple — because all learnings from week 1–6 come together. You'll see a string connecting all of them."</p>
+      </div>
+
+      <h4>iii) Pre-Reads Are Heavily Curated</h4>
+      <p>Pre-reads are crafted specifically for that session. Reading them ensures you have what it takes to understand the session deeply.</p>
+
+      <h4>iv) Three 1-on-1s Available</h4>
+      <p>Block them through the "discuss one-on-one" section beneath the videos. Three sessions per cohort.</p>
+
+      <h4>v) Implement The Core Of Every System</h4>
+      <p><strong>This is critical.</strong> Every system discussed is implementable on a local machine — no fancy infrastructure needed.</p>
+
+      <div class="insight">
+        <p>"Devil lies in the details. When you implement, you realize where the system could falter, what challenges come with implementation. In real world, at your organization, you are expected to implement and not just draw boxes."</p>
+      </div>
+
+      <p>You don't have to implement every CRUD endpoint or UI — just the <strong>core</strong> of the system. No one expects you to build a UI for the load balancer or shopping cart for flash sale. Build the engine.</p>
+
+      <p>Folks who have done implementation across past cohorts have seen <em>"humongous results"</em>. Take a year, year and a half if needed.</p>
+
+      <h4>vi) Continuous Feedback</h4>
+      <p>After every session, a Google form with two questions: <em>"What worked? What can I improve?"</em> Helps the instructor adjust pace per cohort.</p>
+
+      <h4>vii) Discord — "Look What I Found" channel</h4>
+      <p>Collective discovery — share interesting articles, papers, videos. The first ever link shared was the <strong>AOSA</strong> (Architecture of Open Source Applications) book — "mind-blowing".</p>
+
+      <h3>Session Schedule</h3>
+      <table>
+        <tr><th>Item</th><th>Detail</th></tr>
+        <tr><td>Days</td><td>Saturday, Sunday</td></tr>
+        <tr><td>Time</td><td>9:00 AM – 11:30 AM IST</td></tr>
+        <tr><td>Core content ends</td><td>11:30 AM</td></tr>
+        <tr><td>Open Q&A after</td><td>Until every doubt answered (sessions have run till 1:30 PM)</td></tr>
+        <tr><td>Recording available</td><td>By end of day (max 11:59 PM IST — transcoding takes time)</td></tr>
+      </table>
+
+      <h3>Session Flow</h3>
+      <p>Each session has multiple sections. Questions are taken at end of each section — not held till the very end. Brainstorming starts from <strong>Week 2</strong> onward (Week 1 is foundation alignment).</p>
+
+      <h3>Outside The Course</h3>
+      <ul>
+        <li><strong>YouTube videos</strong> — tons of real-world system design content (but the course's content is mutually exclusive)</li>
+        <li><strong>Paid membership</strong> — recently launched, more advanced content moving to paid tier</li>
+        <li><strong>Redis Internals course</strong> — separate, end-to-end Redis</li>
+        <li><strong>Essays</strong> — 2020 was instructor's transformative year. Read one research paper per week, wrote in-depth and <em>implemented</em> each. Available in the "essays" section (top-right)</li>
+      </ul>
+
+      <h3>Today's Agenda</h3>
+      <ol>
+        <li><strong>Designing Online/Offline Indicator</strong> (Facebook/Twitter style green/grey dot)
+          <ul><li>We won't worry about scale yet — that comes in weeks 2, 3, 4. We'll discuss performance improvements though.</li></ul>
+        </li>
+        <li><strong>How to approach system design</strong> — Database + Caching (in context of a Medium-like blog application)</li>
+      </ol>
+    </section>
+
+    <section id="approaches">
+      <h2>2. Two Approaches To Designing Any System</h2>
+
+      <p>Over 10+ years, only two categories of approaches exist. No hard rule on which to use — depends on the system. Both will be used across the course.</p>
+
+      <div class="mermaid">
+flowchart TB
+    A([Designing a System]) --> B[Spiral Approach]
+    A --> C[Incremental Building]
+
+    B --> B1[Pick core of system<br/>e.g., database]
+    B1 --> B2[Build other components<br/>around the core]
+
+    C --> C1[Start with simplest<br/>architecture]
+    C1 --> C2[Observe under load,<br/>find bottleneck]
+    C2 --> C3[Re-architect]
+    C3 --> C2
+
+    classDef start fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef spiral fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+    classDef incremental fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+
+    class A start
+    class B,B1,B2 spiral
+    class C,C1,C2,C3 incremental
+      </div>
+
+      <h3>Spiral Approach</h3>
+      <p>Decide the <strong>core of the system</strong> (most often the database). Build everything around that core.</p>
+
+      <h4>Examples of core in different systems</h4>
+      <ul>
+        <li><strong>Database schema</strong> — for most CRUD-style systems</li>
+        <li><strong>Communication layer</strong> — e.g., for a messaging app, WebSocket becomes the core</li>
+      </ul>
+
+      <p>Then add components as needed: API server → load balancer → CDN → and so on.</p>
+
+      <h4>When to use Spiral</h4>
+      <ul>
+        <li>System is simple/no-brainer</li>
+        <li>You know exactly how things should work (built similar systems before)</li>
+        <li><strong>Multi-year project at a big org</strong> — known requirements, complex but defined</li>
+      </ul>
+
+      <h3>Incremental Building</h3>
+      <p>You're unsure of implementation or scaling specifics. Start with the most <strong>basic daisy architecture</strong> (User → Load Balancer → API Server → Database). Push to some users, see behavior under load, identify bottlenecks, re-architect, repeat until content.</p>
+
+      <h4>When to use Incremental</h4>
+      <ul>
+        <li>Ambiguous situation, uncertain about scale</li>
+        <li><strong>Startup-like environment</strong> — push, learn, iterate</li>
+      </ul>
+
+      <div class="key-takeaway">
+        <h4>Simple way to choose</h4>
+        <p><strong>Spiral</strong> = "No-brainer, I've built similar systems"<br>
+        <strong>Incremental</strong> = "I'm uncertain, will iterate to make it better"</p>
+        <p>You'll see both used across the course depending on the system.</p>
+      </div>
+    </section>
+
+    <section id="core-principle">
+      <h2>3. The Single Most Important Principle</h2>
+
+      <h3>Understand Core Property &amp; Access Pattern First</h3>
+
+      <p>Most engineers have an affinity to certain tech — "I only use Redis", "I only use DynamoDB", "I only use Postgres". This rigidity <strong>hampers the system's growth</strong>.</p>
+
+      <div class="mistake">
+        <p><strong>Wrong mindset:</strong> "I'll only use DynamoDB" — what if your company isn't on AWS? Will you not build the system?</p>
+      </div>
+
+      <h3>The Correct Mental Model</h3>
+      <ol>
+        <li>Figure out the <strong>core property</strong> needed from that component</li>
+        <li>Figure out the <strong>access pattern</strong> — how will it be queried/updated?</li>
+        <li>List all tools/technologies/frameworks that fit those requirements</li>
+        <li>Pick any one (this is where personal affinity can come in — but only after step 3)</li>
+      </ol>
+
+      <div class="quote">"Affinity towards a particular tech comes second. Core property comes first."</div>
+
+      <div class="insight">
+        <p>"Throughout this course, you will see places where I literally discard Cassandra. We don't need that kind of fancy stuff. A relational DB can solve it. Counterintuitive — but there are systems built using relational DBs at scale that you'd expect to be on Cassandra. Knowing core properties matters most."</p>
+      </div>
+
+      <h3>The Bigger Goal: Intuition</h3>
+      <p>The world doesn't have only 15–16 systems that you'll be asked. In real work, you'll design systems that don't exist yet. <strong>Intuition is what you carry forever.</strong></p>
+
+      <div class="quote">"It's not that there are only 15 or 16 systems in the world. You will be thrown into situations where you have to build systems that do not exist. How will you go about it? That's where intuition matters the most."</div>
+    </section>
+
+    <section id="online-offline">
+      <h2>4. Designing Online/Offline Indicator</h2>
+
+      <p>The product requirement: on Facebook/Twitter, when a user is online, show a green dot. When offline, show a grey dot. That's it. Simple-looking. We'll see how deep the rabbit hole goes.</p>
+
+      <div class="mental">
+        <p>Important context: This is Day 1. We won't worry about massive scale (covered in weeks 2–4). But we will think about performance improvements and intricate implementation details.</p>
+      </div>
+
+      <h3 id="oo-schema">i) Database Schema — Start With Core</h3>
+
+      <p>Following the <strong>Spiral approach</strong>, we pick the core = database.</p>
+
+      <p>What do we need? For each user — store whether they are online or offline.</p>
+
+      <table>
+        <tr><th>Column</th><th>Type</th><th>Reason</th></tr>
+        <tr><td>user_id</td><td>int</td><td>User identifier</td></tr>
+        <tr><td>is_online</td><td>bool</td><td>true = online, false = offline</td></tr>
+      </table>
+
+      <div class="insight">
+        <p>This is a <strong>classic key-value access pattern</strong>. We're not picking the database yet — but we are noting the access pattern:</p>
+        <ul style="margin-top:8px;">
+          <li>For a set of users → give me their online/offline status</li>
+          <li>For a single user → give me the status</li>
+          <li>For a single user → update the status</li>
+        </ul>
+      </div>
+
+      <h3 id="oo-api">ii) API Design — Single vs Batch Endpoint</h3>
+
+      <p>An API server will query the database. The UI will call the API. Now comes the <strong>first critical design decision</strong>.</p>
+
+      <div class="mermaid">
+flowchart LR
+    UI[Frontend UI<br/>shows 4 users] --> API[API Server]
+    API --> DB[(Database<br/>user_id, last_heartbeat)]
+    DB --> API
+    API --> UI
+
+    classDef client fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef server fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+    classDef db fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,color:#0f172a
+
+    class UI client
+    class API server
+    class DB db
+      </div>
+
+      <h4>Naïve approach — single user endpoint</h4>
+      <p>Expose <code>GET /status/:userId</code>. UI passes one user ID at a time.</p>
+
+      <div class="mermaid">
+sequenceDiagram
+    participant UI as Frontend
+    participant API as API Server
+
+    Note over UI: Shows 4 users
+    UI->>API: GET /status/user1
+    API-->>UI: online
+    UI->>API: GET /status/user2
+    API-->>UI: offline
+    UI->>API: GET /status/user3
+    API-->>UI: online
+    UI->>API: GET /status/user4
+    API-->>UI: offline
+    Note over UI,API: 4 round trips — slow!
+      </div>
+
+      <div class="mistake">
+        <p><strong>Problem:</strong> If the UI shows 4 users' statuses, the frontend has to make <strong>4 separate API calls</strong>. Bad UX, overburdened backend, more network roundtrips.</p>
+      </div>
+
+      <h4>Better approach — batch endpoint</h4>
+      <p>Expose <code>GET /data/users</code> that accepts <em>a list of user IDs</em> and returns the status of all of them in one response.</p>
+
+      <div class="mermaid">
+sequenceDiagram
+    participant UI as Frontend
+    participant API as API Server
+
+    Note over UI: Shows 4 users
+    UI->>API: GET /data/users?ids=1,2,3,4
+    API-->>UI: {1: online, 2: offline, 3: online, 4: offline}
+    Note over UI,API: 1 round trip — fast!
+      </div>
+
+      <div class="key-takeaway">
+        <h4>Why this matters</h4>
+        <p>Fewer network calls from frontend. Heavy-lifting done on backend in one DB call (which is fine — DBs are good at batch reads). This is the kind of <strong>intricate detail</strong> that separates a thoughtful design from box-drawing.</p>
+      </div>
+
+      <h3 id="oo-update">iii) Updating Status — Pull vs Push</h3>
+
+      <p>Reads are sorted. Now — <strong>who updates the data?</strong></p>
+
+      <h4>Pull Model (won't work)</h4>
+      <p>API server tries to ask the client "are you alive?" repeatedly.</p>
+
+      <div class="mermaid">
+flowchart LR
+    API[API Server] -.->|are you alive?<br/>❌ blocked| C[Client]
+    C -.->|no persistent<br/>connection back| API
+
+    classDef server fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#0f172a
+    classDef client fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#0f172a
+
+    class API server
+    class C client
+      </div>
+
+      <div class="mistake">
+        <p><strong>Why it fails:</strong> HTTP is stateless — there's no persistent connection from server to client. The server can't initiate calls to clients. Only the client can call the server.</p>
+      </div>
+
+      <h4>Push Model (heartbeats)</h4>
+      <p>Client periodically posts heartbeats: <em>"I am alive, I am alive, I am alive."</em></p>
+
+      <div class="mermaid">
+sequenceDiagram
+    participant C as Client
+    participant API as API Server
+    participant DB as Database
+
+    loop Every 10 seconds
+        C->>API: POST /heartbeat (I am alive)
+        API->>DB: UPDATE last_heartbeat = NOW()
+        DB-->>API: ok
+        API-->>C: 200 OK
+    end
+
+    Note over C: Device crashes
+    Note over API,DB: After 30s — no heartbeat<br/>User marked offline
+      </div>
+
+      <div class="mental">
+        <p>Mental model: real human heartbeats. So long as the heart is beating, you're alive. Heart stops → you're dead. We mimic this in software.</p>
+      </div>
+
+      <h4>API endpoint design</h4>
+      <p>Expose <code>POST /heartbeat</code> — authenticated user is marked alive.</p>
+
+      <h4>Critical question — Just 2 calls or periodic?</h4>
+      <p>One natural thought: "Why not just send heartbeat once on login and once on logout?"</p>
+
+      <div class="mistake">
+        <p><strong>Why "2 calls only" fails:</strong> User's device can crash, battery die, app force-quit. They go offline but never sent a "logout" heartbeat. Backend still shows them online — incorrect state.</p>
+      </div>
+
+      <div class="key-takeaway">
+        <h4>The Insight</h4>
+        <p>You can tell when you come <strong>online</strong> (you initiate the action). But you cannot reliably tell when you're going <strong>offline</strong> (you may not get the chance — device might just die). So you MUST send heartbeats periodically and let the backend <em>infer</em> offline state from absence of heartbeats.</p>
+      </div>
+
+      <h4>Schema change</h4>
+      <p>Instead of <code>is_online: bool</code>, store <code>last_heartbeat: timestamp</code>.</p>
+
+      <table>
+        <tr><th>Column</th><th>Type</th></tr>
+        <tr><td>user_id</td><td>int</td></tr>
+        <tr><td>last_heartbeat</td><td>int (timestamp)</td></tr>
+      </table>
+
+      <p>Every time client POSTs heartbeat, backend fires:</p>
+
+      <pre><code class="language-sql">UPDATE pulse SET last_heartbeat = NOW() WHERE user_id = ?</code></pre>
+
+      <div class="mental">
+        <p>"Whenever I draw something like this, doesn't mean it's relational. It just helps you visualize the schema. You can model it however you want."</p>
+      </div>
+
+      <h4>Get logic — now more complex</h4>
+      <p>How long is "long enough" without a heartbeat to declare offline? Business decision. For some systems: 10 mins. Others: 10 sec. Pick what fits your product. Let's pick <strong>30 seconds</strong>.</p>
+
+      <pre><code class="language-text">For each user in batch:
+    if no entry in DB:
+        → offline   (user never came online)
+    else if entry.last_heartbeat < NOW() - 30 seconds:
+        → offline   (heartbeat is stale)
+    else:
+        → online</code></pre>
+
+      <div class="mermaid">
+flowchart TD
+    Start([Get user status]) --> Q1{Entry exists<br/>in database?}
+    Q1 -->|No| Off1[OFFLINE<br/>user never came online]
+    Q1 -->|Yes| Q2{last_heartbeat<br/>older than 30 seconds?}
+    Q2 -->|Yes| Off2[OFFLINE<br/>heartbeat is stale]
+    Q2 -->|No| On[ONLINE]
+
+    classDef start fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef decision fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef offline fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#0f172a
+    classDef online fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+
+    class Start start
+    class Q1,Q2 decision
+    class Off1,Off2 offline
+    class On online
+      </div>
+
+      <h3 id="oo-storage">iv) Scale Estimation — Storage</h3>
+
+      <p>Back-of-the-envelope. Each row = 2 ints = 8 bytes (user_id 4B + last_heartbeat 4B).</p>
+
+      <table>
+        <tr><th>Users</th><th>Entries</th><th>Total Size</th></tr>
+        <tr><td>100</td><td>100</td><td>800 bytes</td></tr>
+        <tr><td>1,000</td><td>1,000</td><td>8 KB</td></tr>
+        <tr><td>1 billion (1/8 of world)</td><td>1 billion</td><td><strong>8 GB</strong></td></tr>
+      </table>
+
+      <div class="insight">
+        <p>"8 GB? That's literally in your pocket. Your phone has 128 GB. This calculation tells us that <strong>storage is not the challenge</strong> for this system. The total data fits in the RAM of a very trivial cheap machine."</p>
+      </div>
+
+      <h3 id="oo-optimize">v) Optimization — "Absence = Offline"</h3>
+
+      <p>Even though 8 GB is fine, ask the question: <strong>can we do better?</strong></p>
+
+      <div class="quote">"Every single step you take, ask those critical questions. Can I change this? Can I go for an alternate? Every system is all about analyzing hundreds and thousands of trade-offs."</div>
+
+      <h4>The Trick</h4>
+      <p>The user only cares about the green or grey indicator — nothing else. So:</p>
+
+      <div class="key-takeaway">
+        <h4>Absence Of Entry = Offline</h4>
+        <p>Only keep entries for users who are <strong>currently online</strong>. If no entry exists → user is offline.</p>
+      </div>
+
+      <p>How? When heartbeat comes, set entry with a <strong>TTL of 30 seconds</strong>. Each new heartbeat resets the TTL. If no heartbeat for 30s → entry auto-expires → user becomes offline.</p>
+
+      <div class="mermaid">
+flowchart LR
+    HB1[Heartbeat<br/>at t=0] -->|create entry<br/>TTL=30s| E1[Entry exists<br/>TTL=30s]
+    E1 -->|t=10s<br/>heartbeat received| E2[TTL reset<br/>to 30s]
+    E2 -->|t=20s<br/>heartbeat received| E3[TTL reset<br/>to 30s]
+    E3 -->|no more heartbeats| E4[t=50s<br/>TTL expired]
+    E4 --> Gone[Entry deleted<br/>= user offline]
+
+    classDef hb fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef alive fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+    classDef dead fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#0f172a
+
+    class HB1 hb
+    class E1,E2,E3 alive
+    class E4,Gone dead
+      </div>
+
+      <p>This reduces row count to <em>number of currently-online users</em> (which is much smaller than total user base).</p>
+
+      <h3 id="oo-cron">vi) Who Deletes — Cron Job or DB?</h3>
+
+      <h4>The Cron Job Trap (counter-intuitive lesson)</h4>
+      <p>First instinct: write a cron job that deletes expired entries periodically. Works for a startup.</p>
+
+      <div class="mistake">
+        <p><strong>Why NOT to add a cron job:</strong> You're adding another moving part — another process, another service. You must now ensure its uptime, telemetry, monitoring. Cron failing breaks your business logic.</p>
+      </div>
+
+      <div class="quote">"Never just draw boxes for the sake of it. Think from the implementation side. Are YOU willing to monitor and manage this extra component? If not — find a better alternative. Always."</div>
+
+      <div class="insight">
+        <p>"Making your diagram look complex is the <strong>worst thing</strong> you can do. People love simplicity."</p>
+      </div>
+
+      <div class="mermaid">
+flowchart TB
+    subgraph Cron[Approach 1 — Cron Job ❌]
+        A1[API Server] --> D1[(Database<br/>user_id, last_heartbeat)]
+        CR[Cron Job<br/>extra process to maintain] -->|scan & delete<br/>expired entries| D1
+    end
+
+    subgraph DB[Approach 2 — DB-native TTL ✅]
+        A2[API Server] -->|write with TTL=30s| D2[(Redis / DynamoDB<br/>auto-deletes expired)]
+    end
+
+    classDef bad fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#0f172a
+    classDef good fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+    classDef server fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+
+    class CR bad
+    class D2 good
+    class A1,A2 server
+    class D1 bad
+      </div>
+
+      <h4>Better — Offload To Database</h4>
+      <p>Pick a database that natively supports <strong>TTL (Time To Live)</strong>. Two common choices: <strong>Redis</strong> and <strong>DynamoDB</strong>.</p>
+
+      <div class="tip">
+        <p>The instructor deliberately picks <em>only these two</em> to drive a discussion about open source vs proprietary, vendor lock-in, and managed services.</p>
+      </div>
+
+      <h4>New flow</h4>
+      <ul>
+        <li>Heartbeat comes → write key <code>user_id</code> in Redis/DynamoDB with TTL 30s</li>
+        <li>Next heartbeat → reset TTL to 30s</li>
+        <li>30s without heartbeat → DB auto-deletes entry</li>
+        <li>Get request → if key exists → online, else offline</li>
+      </ul>
+
+      <p>Your entire business logic becomes <em>extremely simple</em>. Just write REST endpoints that read/write to the DB. The DB handles complexity, storage, expiration.</p>
+
+      <h3 id="oo-redis-dynamo">vii) Redis vs DynamoDB — The Brainstorming</h3>
+
+      <p>Both give key-value + TTL. Which to pick and why?</p>
+
+      <h4>Arguments for DynamoDB</h4>
+      <ul>
+        <li><strong>Persistence built-in</strong> — data survives if needed (though here we don't really need persistence — TTL anyway deletes in 30s)</li>
+        <li><strong>Fully managed</strong> by AWS — no infrastructure burden on you</li>
+        <li><strong>High availability</strong> handled by AWS</li>
+      </ul>
+
+      <div class="insight">
+        <p><strong>The "Managed" argument is the biggest reason</strong> startups pick DynamoDB. With a lean 5–10 person team, you don't want the burden of managing infrastructure. You offload uptime, replication, scaling to the cloud provider so you focus on business logic.</p>
+      </div>
+
+      <h4>Arguments for Redis</h4>
+
+      <p><strong>1) Persistence (yes, Redis has it too):</strong> Configurable via AOF (Append-Only File) or RDB (snapshot) modes. Not just an "in-memory" DB — it can persist.</p>
+
+      <div class="tip">
+        <p><strong>Lesson:</strong> Don't just memorize "Redis has persistence." Know <em>how</em> — AOF files, RDB files, flush frequency, configuration. Push your boundaries on every tech.</p>
+      </div>
+
+      <p><strong>2) Available on all cloud providers</strong> — managed Redis is offered by AWS (ElastiCache), GCP (Memorystore), Azure (Cache for Redis), Redis Labs, etc. Underlying code is the same, so easy to move between providers.</p>
+
+      <p><strong>3) Future Extensibility — advanced data structures.</strong> Redis isn't just strings/key-value. It has:</p>
+      <ul>
+        <li><strong>Bloom filters</strong> — probabilistic membership checks</li>
+        <li><strong>HyperLogLog</strong> — cardinality estimation</li>
+        <li><strong>Geospatial queries</strong> — location-based lookups</li>
+        <li>Lists, sets, sorted sets, hashes, streams</li>
+      </ul>
+      <p>If tomorrow your feature needs these, Redis is right there. With DynamoDB, you'd need extra Lambdas or workarounds.</p>
+
+      <p><strong>4) Time sensitivity — persistent connections.</strong> This is the killer reason for our use case.</p>
+
+      <div class="key-takeaway">
+        <h4>Why Redis is better for low-latency real-time</h4>
+        <p>Redis supports <strong>persistent TCP connections</strong>. DynamoDB is stateless HTTP — no persistent connections possible. Each call has the TCP setup/teardown cost.</p>
+        <p>For an online/offline indicator that updates in real-time, persistent connections give you the <strong>ultra-low latency</strong> you need.</p>
+      </div>
+
+      <p><strong>5) Real-time notifications.</strong> Redis can give you <em>keyspace notifications</em> — hooks that tell you when a key expires. So the moment a user's TTL expires, you can push "user went offline" to the frontend immediately. DynamoDB can do this via streams, but processing latency is higher.</p>
+
+      <p><strong>6) Open Source vs Proprietary</strong> — Redis is open source. DynamoDB is AWS-only proprietary. This leads to the next big topic: <strong>vendor lock-in</strong>.</p>
+
+      <h3 id="oo-vendor">viii) Vendor Lock-In — The Real Reasons</h3>
+
+      <p>DynamoDB is AWS-only. If you build on it, you're locked into AWS. To move clouds, you rewrite tons of code.</p>
+
+      <h4>Common reasons cited for avoiding vendor lock-in</h4>
+
+      <p><strong>1) Cost.</strong> Other providers may offer better pricing. AWS pricing can balloon. You want flexibility.</p>
+
+      <p><strong>2) Security incidents.</strong> Real example mentioned: <em>"Azure had some database access misconfiguration issues a few years ago. For a bank, that's catastrophic. They'd want the option to move quickly."</em></p>
+
+      <p><strong>3) GCP discontinuation history.</strong> GCP is infamous for deprecating services. So orgs say: <em>"I'll slowly shift off to AWS — they support things longer."</em></p>
+
+      <h4>The Reason Nobody Talks About — COMPETITION</h4>
+
+      <div class="story">
+        <p>Imagine you're <strong>Swiggy</strong> or <strong>Zomato</strong>, running on AWS. Amazon decides to launch <strong>Amazon Foods in India</strong>. Now Amazon Foods (an Amazon-owned company on AWS) is your direct competitor. Every AWS bill you pay — say $10M/month — goes <em>straight into Amazon's pocket</em>, funding the very business that's trying to eat your lunch.</p>
+        <p>You're literally <strong>feeding your competitor</strong>.</p>
+      </div>
+
+      <div class="insight">
+        <p><strong>This is why Walmart is on GCP, not AWS.</strong> Walmart and Amazon are direct e-commerce competitors. Walmart running on AWS = Walmart paying Amazon to compete with itself. No.</p>
+      </div>
+
+      <h4>The Netflix Exception</h4>
+      <p>Netflix and Amazon Prime Video are direct competitors. Yet Netflix is still on AWS. Why?</p>
+      <ul>
+        <li>Netflix was on AWS <em>before</em> Amazon entered streaming</li>
+        <li>Migrating off would require rewriting massive amounts of code</li>
+        <li>Netflix is AWS's biggest customer — likely gets special deals</li>
+        <li>There's a mutual agreement (details public)</li>
+      </ul>
+
+      <h4>When to actually care about vendor lock-in</h4>
+      <p>Early startups: don't worry. Your $10K/month bill is nothing for Amazon. Move fast.</p>
+      <p>Big customer with massive bills: vendor lock-in is a real strategic concern. This is why mature orgs lean toward <strong>open source</strong>.</p>
+
+      <h4>Other "managed service" considerations</h4>
+      <ul>
+        <li><strong>Self-hosted Redis</strong> requires your team to have expertise. If they don't — go managed.</li>
+        <li><strong>Profiling, observability</strong> is non-trivial for any self-hosted DB.</li>
+        <li><strong>Talent availability:</strong> hiring engineers who know Neo4j vs TigerGraph (proprietary) — the former is way easier. Another reason for open source.</li>
+      </ul>
+
+      <h4>Final note on this design</h4>
+      <div class="tip">
+        <p>"In real world, online/offline is NOT built this way. It's built using WebSockets, which we'll discuss next week. But what we did today was about <strong>building intuition</strong> — going into granular details, weighing trade-offs."</p>
+      </div>
+
+      <h3 id="oo-scale">ix) The Real Bottleneck — Computation, Not Storage</h3>
+
+      <p>Storage at 8 GB is trivial. So what breaks first?</p>
+
+      <h4>Load calculation</h4>
+      <ul>
+        <li>Heartbeat frequency: every 10 seconds</li>
+        <li>Heartbeats per minute per user: 6</li>
+        <li>Active users (not total): 1 million</li>
+        <li>Total heartbeats per minute: <strong>6 million</strong></li>
+      </ul>
+
+      <div class="mermaid">
+flowchart LR
+    U[1 Million<br/>Active Users] -->|6 heartbeats<br/>per user per minute| API[API Server]
+    API -->|6,000,000 writes/min<br/>each = 1 UPDATE query| DB[(Single Database<br/>💥 chokes)]
+
+    classDef user fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef server fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef db fill:#fee2e2,stroke:#dc2626,stroke-width:3px,color:#0f172a
+
+    class U user
+    class API server
+    class DB db
+      </div>
+
+      <p>That's <strong>6 million updates per minute on a single database</strong>. The DB will choke.</p>
+
+      <div class="key-takeaway">
+        <h4>The Insight</h4>
+        <p>This system flips the conventional wisdom. <strong>Storage is not the problem. Computation is.</strong> The data is tiny — but the write throughput is brutal.</p>
+        <p>This sets up the next big topic: <strong>Connection Pooling</strong> (covered in Part 2).</p>
+      </div>
+
+      <h4>Pattern Reuse — Failure Detection in Distributed Systems</h4>
+      <div class="insight">
+        <p>"Whatever we discussed with online/offline, you can literally Ctrl+C, Ctrl+V to build <strong>failure detection in a distributed system</strong>. Nodes send heartbeats to a central server, which tracks which are alive. Building your own AWS? Bunch of EC2 machines? You need to know when a machine is down — same exact pattern."</p>
+        <p>"Or building your own load balancer — you don't want to forward requests to dead backends. Same heartbeat pattern."</p>
+        <p>"Observe the <strong>pattern</strong> rather than question-and-answer. Build intuition."</p>
+      </div>
+    </section>
+
+    <section id="part1-summary">
+      <h2>Part 1 — Key Takeaways</h2>
+
+      <div class="key-takeaway">
+        <h4>Mindset Shifts</h4>
+        <ul>
+          <li>Don't draw boxes. Go into implementation details.</li>
+          <li>Don't have rigid affinity to tech. Understand core property first.</li>
+          <li>Don't add components casually — you'd have to maintain them. Simplicity wins.</li>
+          <li>Always ask: "Can I optimize this further?" Document all possibilities.</li>
+        </ul>
+      </div>
+
+      <div class="key-takeaway">
+        <h4>System Design Heuristics Learned</h4>
+        <ul>
+          <li><strong>Two approaches</strong> — Spiral (known core) vs Incremental (uncertain)</li>
+          <li><strong>Batch APIs > Single-item APIs</strong> when UI shows multiple items</li>
+          <li><strong>Push over Pull</strong> when you can't initiate from server (HTTP stateless)</li>
+          <li><strong>Heartbeats must be periodic</strong> — you can't trust a "logout" signal</li>
+          <li><strong>Absence-as-state</strong> — if you only need a binary, missing entry = false state</li>
+          <li><strong>Offload to database</strong> features (TTL) instead of writing cron jobs</li>
+        </ul>
+      </div>
+
+      <div class="key-takeaway">
+        <h4>Trade-Off Framework Established</h4>
+        <p>Every component choice should evaluate:</p>
+        <ul>
+          <li>Open source vs proprietary</li>
+          <li>Self-hosted vs managed</li>
+          <li>Vendor lock-in (cost, security, competition)</li>
+          <li>Persistence requirements</li>
+          <li>Future extensibility (advanced data structures)</li>
+          <li>Time sensitivity (persistent connections vs HTTP stateless)</li>
+          <li>Team expertise & size</li>
+        </ul>
+      </div>
+
+      <div class="key-takeaway">
+        <h4>The Computation > Storage Realization</h4>
+        <p>Just because data is small doesn't mean the DB will hold up. For this system, 6M writes/minute is the real bottleneck — not 8 GB of data. Sets the stage for Part 2: Connection Pooling.</p>
+      </div>
+    </section>
+
+    <nav class="bottom">
+      <a href="#overview">↑ Back to Top</a>
+      <a href="part-2.html">Part 2: Connection Pooling, DB Scaling, Blog DB &rarr;</a>
+    </nav>
+
+  </main>
+</div>
+
+<script>
+mermaid.initialize({
+  startOnLoad: true,
+  theme: 'base',
+  themeVariables: {
+    primaryColor: '#eff6ff',
+    primaryTextColor: '#0f172a',
+    primaryBorderColor: '#2563eb',
+    lineColor: '#4b5563',
+    secondaryColor: '#f0fdf4',
+    tertiaryColor: '#fffbeb',
+    fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif',
+    fontSize: '16px'
+  },
+  flowchart: {
+    curve: 'basis',
+    padding: 20,
+    nodeSpacing: 50,
+    rankSpacing: 60,
+    htmlLabels: true
+  }
+});
+</script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

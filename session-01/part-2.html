@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HLD Session 1 — Part 2 | Connection Pooling, DB Scaling, Soft Delete</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f9fafb;
+    --bg-softer: #f3f4f6;
+    --text: #1f2937;
+    --text-strong: #0f172a;
+    --text-muted: #4b5563;
+    --text-faint: #6b7280;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --yellow: #d97706;
+    --yellow-bg: #fffbeb;
+    --purple: #9333ea;
+    --purple-bg: #faf5ff;
+    --orange: #ea580c;
+    --orange-bg: #fff7ed;
+    --orange-text: #9a3412;
+    --code-text: #be185d;
+    --grey: #6b7280;
+    --grey-bg: #f9fafb;
+  }
+
+  html { font-size: 18px; scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern", "liga", "calt";
+  }
+
+  header {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header a.back {
+    color: var(--blue);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+  header a.back:hover { background: var(--bg-softer); }
+  header h1 {
+    color: var(--text-strong);
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-left: 4px;
+    letter-spacing: -0.01em;
+  }
+  header .badge {
+    background: var(--bg-softer);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  header .part-badge {
+    background: #ede9fe;
+    border-color: #c4b5fd;
+    color: #6d28d9;
+  }
+  header .spacer { flex: 1; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    max-width: 1600px;
+    margin: 0 auto;
+    gap: 80px;
+    padding: 0 40px 0 32px;
+  }
+
+  .toc {
+    position: sticky;
+    top: 72px;
+    align-self: start;
+    padding: 40px 0;
+    max-height: calc(100vh - 72px);
+    overflow-y: auto;
+    font-size: 0.88rem;
+  }
+  .toc h3 {
+    color: var(--text-faint);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    margin-bottom: 14px;
+    font-weight: 700;
+    padding-left: 12px;
+  }
+  .toc a {
+    display: block;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    margin-bottom: 1px;
+    line-height: 1.5;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .toc a:hover {
+    background: var(--bg-soft);
+    color: var(--blue);
+    border-left-color: var(--blue);
+  }
+  .toc a.sub {
+    padding-left: 26px;
+    font-size: 0.82rem;
+    color: var(--text-faint);
+  }
+
+  .container {
+    padding: 40px 0 96px;
+    max-width: 920px;
+    width: 100%;
+    margin-left: 0;
+  }
+  section {
+    margin-bottom: 64px;
+    scroll-margin-top: 80px;
+  }
+  section:last-of-type { margin-bottom: 32px; }
+
+  h2 {
+    color: var(--text-strong);
+    font-size: 1.85rem;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--border);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+  h3 {
+    color: var(--text-strong);
+    font-size: 1.32rem;
+    margin: 40px 0 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+  }
+  h3:first-child { margin-top: 0; }
+  h4 {
+    color: var(--text-strong);
+    font-size: 1.05rem;
+    margin: 28px 0 12px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+
+  p {
+    color: var(--text);
+    margin-bottom: 18px;
+    font-size: 1.02rem;
+  }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--text-strong); font-weight: 600; }
+  em { color: var(--text-muted); font-style: italic; }
+
+  ul, ol {
+    padding-left: 26px;
+    margin-bottom: 20px;
+  }
+  li {
+    margin-bottom: 10px;
+    color: var(--text);
+    padding-left: 4px;
+  }
+  li:last-child { margin-bottom: 0; }
+  li strong { color: var(--text-strong); }
+  li ul, li ol { margin-top: 10px; margin-bottom: 0; }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 24px 0;
+    font-size: 0.95rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  th {
+    background: var(--bg-soft);
+    color: var(--text-strong);
+    padding: 14px 18px;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  td {
+    padding: 14px 18px;
+    vertical-align: top;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    line-height: 1.6;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #fcfcfd; }
+
+  .mermaid {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    margin: 28px 0;
+    text-align: center;
+  }
+
+  .mistake, .tip, .mental, .debate, .insight, .story {
+    border-radius: 10px;
+    padding: 22px 26px 22px 26px;
+    margin: 28px 0;
+    position: relative;
+    border: 1px solid transparent;
+  }
+  .mistake::before, .tip::before, .mental::before,
+  .debate::before, .insight::before, .story::before {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+    color: #ffffff;
+  }
+  .mistake p, .tip p, .mental p, .debate p, .insight p, .story p {
+    margin: 0;
+    color: var(--text);
+  }
+  .mistake p + p, .tip p + p, .mental p + p,
+  .debate p + p, .insight p + p, .story p + p { margin-top: 12px; }
+  .mistake ul, .tip ul, .mental ul, .debate ul, .insight ul, .story ul {
+    margin: 12px 0 0;
+    padding-left: 22px;
+  }
+
+  .mistake { background: #fef2f2; border-color: #fecaca; }
+  .mistake::before { content: "Pitfall"; background: var(--red); }
+  .tip { background: #f0fdf4; border-color: #bbf7d0; }
+  .tip::before { content: "Tip"; background: var(--green); }
+  .mental { background: #eff6ff; border-color: #bfdbfe; }
+  .mental::before { content: "Mental Model"; background: var(--blue); }
+  .debate { background: #fffbeb; border-color: #fde68a; }
+  .debate::before { content: "Discussion"; background: var(--yellow); }
+  .insight { background: #faf5ff; border-color: #e9d5ff; }
+  .insight::before { content: "Insight"; background: var(--purple); }
+  .story { background: #f9fafb; border-color: #e5e7eb; }
+  .story::before { content: "Story"; background: var(--grey); }
+  .story p { font-style: italic; color: #374151; }
+
+  .quote {
+    color: var(--orange-text);
+    font-style: italic;
+    font-size: 1.1rem;
+    padding: 28px 32px 28px 72px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    margin: 28px 0;
+    border-radius: 10px;
+    line-height: 1.7;
+    position: relative;
+  }
+  .quote::before {
+    content: "“";
+    position: absolute;
+    top: 14px;
+    left: 22px;
+    font-size: 3.4rem;
+    font-weight: 700;
+    color: #fb923c;
+    line-height: 1;
+    font-style: normal;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  pre {
+    margin: 20px 0;
+    border-radius: 10px;
+    overflow-x: auto;
+    background: #0d1117;
+  }
+  code.hljs {
+    font-size: 0.9rem;
+    padding: 20px 24px !important;
+    border-radius: 10px !important;
+    line-height: 1.6;
+    font-family: "SF Mono", "Monaco", Consolas, "Liberation Mono", monospace;
+  }
+  code:not(.hljs) {
+    background: var(--bg-softer);
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 0.92em;
+    color: var(--code-text);
+    font-family: "SF Mono", "Monaco", Consolas, "Liberation Mono", monospace;
+    font-weight: 500;
+  }
+
+  .key-takeaway {
+    background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%);
+    border: 1px solid #bae6fd;
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 32px 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .key-takeaway h4 {
+    margin-top: 0;
+    color: #0369a1;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    margin-bottom: 14px;
+    font-weight: 700;
+    display: inline-block;
+    padding: 5px 12px;
+    background: #ffffff;
+    border-radius: 999px;
+    border: 1px solid #bae6fd;
+  }
+  .key-takeaway p { font-size: 1rem; }
+  .key-takeaway p:last-child { margin-bottom: 0; }
+  .key-takeaway ul, .key-takeaway ol { margin-bottom: 0; padding-left: 22px; }
+  .key-takeaway li { margin-bottom: 8px; }
+
+  nav.bottom {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 72px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+  }
+  nav.bottom a {
+    color: var(--blue);
+    text-decoration: none;
+    padding: 12px 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: all 0.15s;
+  }
+  nav.bottom a:hover {
+    background: var(--blue-bg);
+    border-color: var(--blue);
+  }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; gap: 0; padding: 0 24px; }
+    .toc { display: none; }
+    .container { padding: 32px 0 64px; max-width: 100%; }
+    h2 { font-size: 1.55rem; }
+    h3 { font-size: 1.2rem; }
+    html { font-size: 17px; }
+    header { padding: 14px 20px; }
+    header h1 { font-size: 1rem; }
+  }
+
+  @media (max-width: 600px) {
+    html { font-size: 16px; }
+    header { gap: 8px; }
+    header .badge { display: none; }
+    header h1 { font-size: 0.95rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="../index.html" class="back">&larr; HLD Home</a>
+  <h1>Foundational Topics — Session 1</h1>
+  <span class="spacer"></span>
+  <span class="badge">HLD</span>
+  <span class="badge part-badge">Part 2 of 3</span>
+</header>
+
+<div class="layout">
+  <aside class="toc">
+    <h3>On This Page</h3>
+    <a href="#overview">Part 2 Overview</a>
+    <a href="#conn-pool">1. Connection Pooling</a>
+    <a href="#cp-problem" class="sub">↳ Why the DB chokes</a>
+    <a href="#cp-tcp" class="sub">↳ TCP setup cost</a>
+    <a href="#cp-solution" class="sub">↳ The pool concept</a>
+    <a href="#cp-sizing" class="sub">↳ Min/Max sizing</a>
+    <a href="#cp-impl" class="sub">↳ Implementation</a>
+    <a href="#cp-pitfalls" class="sub">↳ Pitfalls</a>
+    <a href="#cp-reuse" class="sub">↳ Pattern reuse</a>
+    <a href="#db-scaling">2. DB Scaling Factors</a>
+    <a href="#db-factors" class="sub">↳ The 4 factors</a>
+    <a href="#db-vertical" class="sub">↳ Vertical vs Horizontal</a>
+    <a href="#blog-db">3. Blog DB Design</a>
+    <a href="#blog-schema" class="sub">↳ Schema</a>
+    <a href="#soft-delete">4. Soft Delete Deep Dive</a>
+    <a href="#sd-recover" class="sub">↳ Recoverability</a>
+    <a href="#sd-archive" class="sub">↳ Archival</a>
+    <a href="#sd-audit" class="sub">↳ Audit (police story)</a>
+    <a href="#sd-bplus" class="sub">↳ B+ tree rebalancing</a>
+    <a href="#sd-stagger" class="sub">↳ Stagger deletions</a>
+    <a href="#part2-summary">Part 2 Summary</a>
+  </aside>
+
+  <main class="container">
+
+    <section id="overview">
+      <h2>Part 2 Overview</h2>
+      <p>Part 1 ended with the realization: <strong>6 million updates per minute</strong> would choke a single database. This part covers the deep solution — Connection Pooling — and then jumps into how databases scale in general. We close with the Blog DB schema and the surprisingly deep topic of Soft Deletes.</p>
+
+      <div class="key-takeaway">
+        <h4>Topics In This Part</h4>
+        <ol>
+          <li><strong>Connection Pooling</strong> — why it exists, how it works, how to size it</li>
+          <li><strong>Database Scaling Factors</strong> — the four things that actually matter</li>
+          <li><strong>Blog DB Schema</strong> — modeling a Medium-like blog</li>
+          <li><strong>Soft Delete</strong> — three reasons, B+ tree internals, police station story</li>
+        </ol>
+      </div>
+
+      <div class="quote">"Every time now always remember this — whenever you're designing a system, every single step that you take, ask those critical questions. Can I change this? Can I go for an alternate? It's all about trade-offs."</div>
+    </section>
+
+    <section id="conn-pool">
+      <h2>1. Connection Pooling — The Hidden Performance Trick</h2>
+
+      <p>This is the topic <em>"no one talks about"</em> in tutorials but matters enormously in real systems. The instructor stresses this is one of his favorite under-discussed optimizations.</p>
+
+      <h3 id="cp-problem">i) Why The Database Chokes</h3>
+
+      <p>Recall from Part 1: heartbeats every 10s, 1M active users → 6M updates/min. Each update goes to the database. The naïve flow:</p>
+
+      <div class="mermaid">
+flowchart LR
+    C[Client] -->|POST /heartbeat| API[API Server]
+    API -->|new TCP connection<br/>every time| DB[(Database)]
+    DB -->|terminate connection| API
+
+    classDef client fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef server fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef db fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#0f172a
+
+    class C client
+    class API server
+    class DB db
+      </div>
+
+      <p>Each line we draw in a diagram between API server and database — <strong>that line is not free</strong>. It hides a network ritual called the TCP handshake.</p>
+
+      <h3 id="cp-tcp">ii) The Hidden Cost — TCP Setup &amp; Teardown</h3>
+
+      <p>To send <em>any</em> data between two machines, TCP requires:</p>
+
+      <ul>
+        <li><strong>3-way handshake</strong> to establish the connection</li>
+        <li><strong>2-way teardown</strong> to terminate it</li>
+      </ul>
+
+      <p>That's <strong>5 network trips</strong> just to set up and close — before any actual data is exchanged.</p>
+
+      <div class="mermaid">
+sequenceDiagram
+    participant API as API Server
+    participant DB as Database
+
+    Note over API,DB: 1) Three-way Handshake
+    API->>DB: SYN
+    DB->>API: SYN-ACK
+    API->>DB: ACK
+
+    Note over API,DB: 2) Actual data
+    API->>DB: UPDATE pulse SET ...
+    DB->>API: ok
+
+    Note over API,DB: 3) Two-way Teardown
+    API->>DB: FIN
+    DB->>API: ACK
+      </div>
+
+      <div class="mistake">
+        <p><strong>The killer realization:</strong> The actual database work (one tiny <code>UPDATE</code>) is dwarfed by the connection setup cost. For micro-updates, you spend <em>more time on networking</em> than on the actual write.</p>
+      </div>
+
+      <h4>Why the database also suffers</h4>
+      <p>Every TCP setup costs the database too:</p>
+      <ul>
+        <li>CPU cycles to read incoming SYN packet</li>
+        <li>Memory for OS buffers</li>
+        <li>Network bandwidth to send SYN-ACK</li>
+        <li>Same again for teardown</li>
+      </ul>
+      <p>Your database is wasting <strong>CPU, memory, and network</strong> on TCP overhead instead of actual queries.</p>
+
+      <h3 id="cp-solution">iii) The Solution — Reuse Connections</h3>
+
+      <p>What if we never terminate the TCP connection? Keep it open, reuse it for many queries.</p>
+
+      <div class="mental">
+        <p>Think of it like a phone line. Every time you want to talk, you don't dial a new number — you keep one line open and use it for multiple conversations.</p>
+      </div>
+
+      <h4>How it works</h4>
+      <p>On API server startup, create <strong>N connections</strong> to the database upfront. Keep them all open and ready. When a request comes in:</p>
+
+      <ol>
+        <li>Pick an available connection from the pool</li>
+        <li>Mark it "in use"</li>
+        <li>Fire your query (no TCP setup needed — already established)</li>
+        <li>Get response</li>
+        <li>Mark the connection "available" again, return it to the pool</li>
+      </ol>
+
+      <div class="mermaid">
+flowchart TB
+    subgraph Pool[Connection Pool inside API Server]
+        direction LR
+        C1[Conn 1<br/>available]
+        C2[Conn 2<br/>in use]
+        C3[Conn 3<br/>available]
+    end
+
+    Req1[Request 1] -->|takes Conn 1| Pool
+    Req2[Request 2] -->|takes Conn 3| Pool
+    Pool -->|all queries through<br/>open connections| DB[(Database)]
+
+    classDef available fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+    classDef inuse fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef req fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef db fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,color:#0f172a
+
+    class C1,C3 available
+    class C2 inuse
+    class Req1,Req2 req
+    class DB db
+      </div>
+
+      <h4>Wins for the API server (client side)</h4>
+      <ul>
+        <li>No TCP setup latency per query → <strong>massive response time improvement</strong></li>
+        <li>Just one request + one response per query (instead of 1 + 5 overhead)</li>
+      </ul>
+
+      <h4>Wins for the database</h4>
+      <ul>
+        <li>No CPU spent on TCP setup/teardown</li>
+        <li>No network bandwidth wasted on handshakes</li>
+        <li>Free CPU is used for actual queries</li>
+        <li><strong>Massively reduced load</strong> → handles more queries per second</li>
+      </ul>
+
+      <div class="insight">
+        <p>"Connection pooling gives you not only performance boost in client-side response time, but ALSO reduces load on your database. Why? Because establishing a TCP connection is expensive for the database too — it would spend considerable CPU and memory into setting up and tearing down. By pre-establishing, you save all that."</p>
+      </div>
+
+      <h3 id="cp-sizing">iv) Sizing the Pool — Min &amp; Max</h3>
+
+      <p>You configure two parameters:</p>
+
+      <table>
+        <tr><th>Setting</th><th>Meaning</th><th>Typical Start</th></tr>
+        <tr><td>Minimum</td><td>Connections created at startup, always kept alive</td><td>3–5</td></tr>
+        <tr><td>Maximum</td><td>Hard cap on how many connections this server can hold open</td><td>10–100 depending on traffic</td></tr>
+      </table>
+
+      <h4>What happens when pool is exhausted?</h4>
+
+      <div class="mermaid">
+flowchart TD
+    Req[New request arrives] --> Q{Available<br/>connection?}
+    Q -->|Yes| Use[Take connection, fire query]
+    Q -->|No| Q2{Below max?}
+    Q2 -->|Yes| Create[Create new TCP connection,<br/>add to pool]
+    Create --> Use
+    Q2 -->|No| Wait[Wait for one to free up<br/>blocking queue]
+    Wait --> Use
+
+    classDef start fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef decision fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef good fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+    classDef bad fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#0f172a
+
+    class Req start
+    class Q,Q2 decision
+    class Use,Create good
+    class Wait bad
+      </div>
+
+      <h4>Connection TTL — auto-shrink the pool</h4>
+      <p>If a pool stretches to 100 connections during a spike but then traffic dies down, do we keep all 100 forever?</p>
+      <p>No — each connection has a TTL (say 10 minutes). If a connection is unused for 10 min, the pool closes it. This way the pool naturally shrinks when load decreases.</p>
+
+      <h4>How to choose the max value</h4>
+      <p>Formula given by the instructor:</p>
+      <pre><code class="language-text">max_per_pool = (max_db_connections / max_servers) × 1.2
+
+Example:
+  Database supports max 1000 connections
+  Maximum API servers ever: 100
+  max_per_pool = (1000 / 100) × 1.2 = 12</code></pre>
+
+      <p>The 1.2x factor gives headroom because some servers may have more traffic than others.</p>
+
+      <div class="tip">
+        <p><strong>Right approach in production:</strong> Start conservative (min 3–5). Add monitoring/telemetry. Observe maximum connections used per pool over a week. Then re-tune.</p>
+      </div>
+
+      <h3 id="cp-impl">v) Implementation Detail — Pool Is NOT a Service</h3>
+
+      <p>This is where many engineers go wrong today. <em>"Nowadays everyone thinks everything is a service."</em></p>
+
+      <div class="mistake">
+        <p>A connection pool is <strong>NOT a separate process</strong>. It's just a <em>library inside your API server</em>.</p>
+      </div>
+
+      <h4>Under the hood</h4>
+      <ul>
+        <li>When server boots, it creates N database connection objects</li>
+        <li>These are placed in a <strong>blocking queue</strong></li>
+        <li>When a request comes, it pops one from the queue</li>
+        <li>If queue is empty, it blocks (waits) until something is returned</li>
+        <li>After query, the connection goes back into the queue</li>
+      </ul>
+
+      <p>Implementations exist for every major DB (MySQL, Postgres, Redis) and every major language. Examples: HikariCP (Java), pgbouncer (Postgres, runs as separate process), built-in pools in Node.js drivers, etc.</p>
+
+      <h3 id="cp-pitfalls">vi) Pitfalls &amp; Trade-Offs</h3>
+
+      <h4>Pitfall 1 — Pool max too small + many servers</h4>
+      <div class="story">
+        <p>Festival day. Traffic spikes 2x. Connection pool gets exhausted. Server has to either wait or create new connections (slow, defeats purpose). User-facing latency goes up.</p>
+      </div>
+
+      <h4>Pitfall 2 — Pool max too big + many servers</h4>
+      <p>Each of your 100 servers wants 100 connections = 10,000 connections demanded. But the database only supports 1,000. Result: some servers cannot open new connections. They block. Requests routed to those servers fail.</p>
+
+      <div class="mermaid">
+flowchart LR
+    LB[Load Balancer] -->|some requests| S1[Server A<br/>has connections]
+    LB -->|other requests| S2[Server B<br/>blocked!<br/>no connections]
+    S1 --> DB[(DB at max<br/>1000 connections)]
+    S2 -.->|cannot get<br/>connection| DB
+
+    classDef lb fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef good fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+    classDef bad fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#0f172a
+    classDef db fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,color:#0f172a
+
+    class LB lb
+    class S1 good
+    class S2 bad
+    class DB db
+      </div>
+
+      <h4>Pitfall 3 — When connection pool DOESN'T help</h4>
+      <p>Connection pooling is most valuable when individual queries are <strong>fast/micro</strong>. If your queries are slow (massive aggregations, joins across 15 tables, etc.):</p>
+      <ul>
+        <li>The TCP setup cost becomes negligible compared to query execution time</li>
+        <li>CPU/memory of the DB becomes the bottleneck, not network</li>
+        <li>Focus on optimizing the query instead</li>
+      </ul>
+
+      <div class="tip">
+        <p><strong>Key metric to track:</strong> Average SQL query completion time. If short → connection pool dominates. If long → focus elsewhere.</p>
+      </div>
+
+      <h3 id="cp-reuse">vii) Pattern Reuse — Don't Just Memorize It</h3>
+
+      <div class="insight">
+        <p>"Whenever you are firing a bunch of micro updates onto your database, having a connection pool is always a great option. If you don't have one in your existing code base, go add one — see the kind of performance boost you'd get. You might see a massive improvement."</p>
+      </div>
+
+      <p>This applies beyond just heartbeats — any high-throughput micro-write workload benefits.</p>
+    </section>
+
+    <section id="db-scaling">
+      <h2>2. Database Scaling — The Four Factors</h2>
+
+      <p>When do you scale a database? When it runs out of <strong>one of four things</strong>. Computer science only has four things. That's it.</p>
+
+      <h3 id="db-factors">i) The Only 4 Factors That Exist</h3>
+
+      <div class="mermaid">
+flowchart TD
+    A([Database Scaling]) --> B[Memory<br/>RAM]
+    A --> C[CPU]
+    A --> D[Disk<br/>storage]
+    A --> E[Network<br/>bandwidth & connections]
+
+    B --> B1[Memory intensive<br/>e.g., massive joins, large dataset pulls]
+    C --> C1[CPU intensive<br/>e.g., heavy aggregations]
+    D --> D1[Disk intensive<br/>e.g., data warehouses, large stored data]
+    E --> E1[Network intensive<br/>e.g., online/offline indicator,<br/>many concurrent connections]
+
+    classDef start fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef factor fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef example fill:#f9fafb,stroke:#6b7280,stroke-width:1px,color:#0f172a
+
+    class A start
+    class B,C,D,E factor
+    class B1,C1,D1,E1 example
+      </div>
+
+      <table>
+        <tr><th>Factor</th><th>When It's the Bottleneck</th><th>Real Example</th></tr>
+        <tr><td><strong>Memory</strong></td><td>Pulling lots of data, doing large in-memory operations (joins)</td><td>Massive multi-table joins</td></tr>
+        <tr><td><strong>CPU</strong></td><td>Heavy computation, aggregations</td><td>Analytical queries with GROUP BY across millions of rows</td></tr>
+        <tr><td><strong>Disk</strong></td><td>Storing massive amounts of data</td><td>Data warehouses</td></tr>
+        <tr><td><strong>Network</strong></td><td>Many concurrent connections, micro queries</td><td>Online/offline indicator!</td></tr>
+      </table>
+
+      <div class="insight">
+        <p>"GPU is basically a CPU. So just four things — memory, CPU, disk, network. There is no fifth."</p>
+      </div>
+
+      <h3 id="db-vertical">ii) Vertical vs Horizontal Scaling</h3>
+
+      <div class="mermaid">
+flowchart LR
+    subgraph Vertical[Vertical Scaling]
+        V1[Small DB] --> V2[Bigger CPU<br/>more RAM<br/>better network card]
+    end
+
+    subgraph Horizontal[Horizontal Scaling]
+        H1[(DB Shard 1)]
+        H2[(DB Shard 2)]
+        H3[(DB Shard 3)]
+        H1 -.- H2 -.- H3
+    end
+
+    Vertical --> Limit[Has hard limit<br/>biggest machine available]
+    Horizontal --> Scale[Scales infinitely<br/>but complex — sharding, partitioning]
+
+    classDef v fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef h fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+
+    class V1,V2 v
+    class H1,H2,H3 h
+      </div>
+
+      <h4>Pick the right machine class for the bottleneck</h4>
+      <ul>
+        <li><strong>Network-bound workload</strong> → pick instance class with high network bandwidth (multiple network cards)</li>
+        <li><strong>CPU-bound</strong> → compute-optimized instance</li>
+        <li><strong>Memory-bound</strong> → memory-optimized instance</li>
+        <li><strong>Disk-bound</strong> → storage-optimized instance with NVMe SSDs</li>
+      </ul>
+
+      <p>Every cloud provider has specialized instance classes for each.</p>
+
+      <h4>How to find the limit</h4>
+      <ul>
+        <li><strong>Managed services</strong> (AWS RDS, GCP CloudSQL, etc.) — documented limits per instance size, UI shows current usage</li>
+        <li><strong>Self-managed</strong> — benchmark on your specific instance class with your workload pattern</li>
+      </ul>
+
+      <div class="tip">
+        <p>For network-bottlenecked workloads, look for instances with <strong>dedicated network bandwidth</strong>. Some cloud providers offer instances with multiple attached NICs.</p>
+      </div>
+
+      <p>When vertical scaling hits its limit → move to <strong>horizontal scaling</strong> via sharding/partitioning. (Covered in detail in next week's session.)</p>
+    </section>
+
+    <section id="blog-db">
+      <h2>3. Designing the Blog DB (Medium-like App)</h2>
+
+      <p>The second half of the session pivots to database fundamentals. Setup: a Medium-like multi-user blog. Keep it simple — users can post multiple blogs.</p>
+
+      <h3 id="blog-schema">i) The Schema</h3>
+
+      <h4>users table</h4>
+      <table>
+        <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+        <tr><td>id</td><td>int (auto-increment)</td><td>Primary key</td></tr>
+        <tr><td>name</td><td>varchar (short text)</td><td>Displayed name</td></tr>
+        <tr><td>bio</td><td>varchar (short text, ~140 chars)</td><td>User's bio</td></tr>
+      </table>
+
+      <h4>blogs table</h4>
+      <table>
+        <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+        <tr><td>id</td><td>int (auto-increment)</td><td>Blog ID</td></tr>
+        <tr><td>author_id</td><td>int (FK → users)</td><td>Who wrote it</td></tr>
+        <tr><td>title</td><td>varchar (short text)</td><td>Blog title</td></tr>
+        <tr><td>body</td><td>long text</td><td>The full blog content</td></tr>
+        <tr><td>published_at</td><td>datetime/int</td><td>When published (covered in Part 3)</td></tr>
+        <tr><td>is_deleted</td><td>boolean</td><td>Soft-delete marker — covered next!</td></tr>
+      </table>
+
+      <div class="mermaid">
+erDiagram
+    USERS ||--o{ BLOGS : writes
+    USERS {
+        int id PK
+        varchar name
+        varchar bio
+    }
+    BLOGS {
+        int id PK
+        int author_id FK
+        varchar title
+        text body
+        datetime published_at
+        bool is_deleted
+    }
+      </div>
+
+      <div class="tip">
+        <p>"Whenever I write SQL, doesn't mean we're only using SQL. It's just an easy way to communicate the schema. You can model it any way you want."</p>
+      </div>
+    </section>
+
+    <section id="soft-delete">
+      <h2>4. Soft Delete — Deeper Than You Think</h2>
+
+      <p>Every production DB you've worked on probably has an <code>is_deleted</code> column. Why? People say "soft delete" but rarely articulate <em>why</em>. Here are the <strong>3 reasons</strong> + a hidden <strong>4th performance benefit</strong>.</p>
+
+      <h3 id="sd-recover">Reason 1 — Recoverability</h3>
+
+      <p>Once you fire a <code>DELETE</code> query, that data is gone. You can't recover it.</p>
+
+      <p>But some products need recovery:</p>
+
+      <div class="mental">
+        <p>Google Drive — when you delete a file, it goes to <strong>Trash</strong> first. Stays there for 30 days. You can recover from Trash. After 30 days, it's actually deleted. This is soft delete in action.</p>
+      </div>
+
+      <div class="mermaid">
+flowchart LR
+    F[File] -->|user clicks Delete| SD[Soft delete<br/>is_deleted = true]
+    SD --> Trash[Visible in Trash<br/>for 30 days]
+    Trash -->|user clicks Restore| F2[is_deleted = false]
+    Trash -->|30 days pass| HD[Hard delete<br/>actual DELETE query]
+
+    classDef file fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef soft fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef hard fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#0f172a
+
+    class F,F2 file
+    class SD,Trash soft
+    class HD hard
+      </div>
+
+      <h3 id="sd-archive">Reason 2 — Archival</h3>
+
+      <p>Users put real effort into creating content. Hard-deleting it instantly wastes valuable data.</p>
+
+      <p>With soft delete:</p>
+      <ol>
+        <li>User clicks "delete" → row marked <code>is_deleted = true</code></li>
+        <li>A background job picks up soft-deleted rows</li>
+        <li>Moves them to <strong>S3 / blob storage</strong> (cheap, large)</li>
+        <li>That archived data can train ML models, build analytics, "build another ChatGPT"</li>
+        <li>Only then does hard delete happen from the transactional database</li>
+      </ol>
+
+      <div class="mermaid">
+flowchart LR
+    U[User deletes blog] --> SD[Mark is_deleted = true<br/>in primary DB]
+    SD --> Job[Nightly archival job]
+    Job --> S3[(S3 / Blob Storage<br/>cheap, durable)]
+    S3 --> ML[Used for ML training,<br/>analytics, audits]
+    Job --> Hard[Hard delete from<br/>primary DB after archival]
+
+    classDef user fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef soft fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef archive fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+    classDef ml fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,color:#0f172a
+
+    class U user
+    class SD,Job soft
+    class S3,Hard archive
+    class ML ml
+      </div>
+
+      <h3 id="sd-audit">Reason 3 — Audit (with a True Story)</h3>
+
+      <p>This is where soft delete saves you legally.</p>
+
+      <div class="story">
+        <p>At a consumer platform, User A harassed User B with a filthy comment online. As soon as User A realized B filed a police complaint, A deleted the comment.</p>
+        <p>Police came to the platform asking: "Give us all details of this user's activity." The instructor (working at a startup at the time) had to <strong>visit the police station, print all the records, and hand them over physically.</strong></p>
+        <p>If they had hard-deleted the comment as soon as User A pressed delete, the <strong>evidence would be gone</strong>. The harassment case would have collapsed. Government, courts — they all needed that evidence.</p>
+      </div>
+
+      <div class="key-takeaway">
+        <h4>The Audit Rule</h4>
+        <p>For any user-generated content on a consumer platform — you MUST be able to produce evidence on legal demand. Hard-deleting immediately is a legal/compliance risk.</p>
+      </div>
+
+      <p>You typically delete from the user's view (filtered queries hide soft-deleted rows) but keep the data discoverable in audit/admin views.</p>
+
+      <h3 id="sd-bplus">Reason 4 (The Hidden One) — B+ Tree Rebalancing</h3>
+
+      <p>This is the performance reason most engineers don't know.</p>
+
+      <p>Most storage engines (MySQL InnoDB, Postgres, MongoDB WiredTiger) store data in <strong>B+ trees</strong>. When you hard-delete a row:</p>
+
+      <ol>
+        <li>The leaf node entry is removed</li>
+        <li>The tree becomes unbalanced</li>
+        <li>The database has to <strong>rebalance the tree</strong></li>
+        <li>That rebalancing eats CPU cycles that should be serving queries</li>
+      </ol>
+
+      <div class="mermaid">
+flowchart TB
+    subgraph Hard[Hard Delete]
+        H1[Delete a row] --> H2[Remove from leaf node]
+        H2 --> H3[Tree imbalanced]
+        H3 --> H4[Rebalance — expensive CPU work]
+    end
+
+    subgraph Soft[Soft Delete]
+        S1[Soft delete a row] --> S2[Update is_deleted flag]
+        S2 --> S3[Tree stays balanced]
+        S3 --> S4[No CPU spent rebalancing]
+    end
+
+    classDef bad fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#0f172a
+    classDef good fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+
+    class H1,H2,H3,H4 bad
+    class S1,S2,S3,S4 good
+      </div>
+
+      <div class="insight">
+        <p>"Knowing database internals matters. Whether your DB stores data in B+ trees, LSM trees, etc., determines whether soft delete helps or not. Don't blindly add soft deletes — understand <em>why</em>."</p>
+      </div>
+
+      <h3 id="sd-stagger">When You DO Hard Delete — Stagger It</h3>
+
+      <p>Eventually you have to hard delete (storage costs, compliance like GDPR right-to-be-forgotten). But don't delete 100,000 rows in one shot.</p>
+
+      <div class="mistake">
+        <p><strong>Bad:</strong> One cron job deletes 100,000 rows at once. Database locks rows, rebalances tree 100,000 times, blocks other queries. Latency spikes, possible outage.</p>
+      </div>
+
+      <div class="tip">
+        <p><strong>Good:</strong> Stagger the deletes. Delete 1,000 rows per hour across 10 hours, or 100 rows per minute. Each batch triggers minimal rebalancing. Live traffic isn't impacted.</p>
+      </div>
+
+      <div class="mermaid">
+flowchart LR
+    Q[Soft-deleted queue<br/>100,000 rows] --> Job[Hourly job<br/>deletes 10,000 rows]
+    Job --> H1[Hour 1<br/>10K deleted]
+    H1 --> H2[Hour 2<br/>10K deleted]
+    H2 --> H3[Hour 3...]
+    H3 --> H10[Hour 10<br/>last 10K deleted]
+
+    classDef queue fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef job fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef done fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+
+    class Q queue
+    class Job job
+    class H1,H2,H3,H10 done
+      </div>
+
+      <h4>Even better — let the DB do it</h4>
+      <p>Same lesson as Part 1's online/offline trick: offload to the database. Many databases support <strong>retention policies</strong> natively. You configure: <em>"Rows where <code>is_deleted = true</code> for more than 30 days should be deleted automatically."</em> The DB handles it.</p>
+
+      <h3>Interview Pitfall — "Availability vs Consistency"</h3>
+
+      <div class="debate">
+        <p>A student shared an interview experience: they proposed a cron job for soft-deleted entries. The interviewer pushed back saying "there would be downtime when you delete the soft-deleted entries."</p>
+        <p>The instructor's clarification: that's not a downtime concern, it's a <strong>strong consistency</strong> concern. The interviewer was likely worried about <em>locking the table during deletes</em> so that no one reads stale data mid-delete. That's about ensuring strongly consistent reads — not about service downtime. (Strong consistency is covered next week.)</p>
+      </div>
+
+      <h3>One More Edge Case — Unique Indexes &amp; Soft Delete</h3>
+
+      <p>If a table has a unique index (e.g., on <code>email</code>) and you soft-delete a row, the email still occupies that unique slot. If the user wants to re-register with the same email, they can't — the soft-deleted row blocks them.</p>
+
+      <div class="mistake">
+        <p>In such cases, you HAVE to hard-delete (or use a workaround like appending a timestamp to the soft-deleted email). Soft delete isn't always the right choice — depends on access patterns.</p>
+      </div>
+    </section>
+
+    <section id="part2-summary">
+      <h2>Part 2 — Key Takeaways</h2>
+
+      <div class="key-takeaway">
+        <h4>Connection Pooling — Mental Model</h4>
+        <ul>
+          <li>TCP setup is <strong>expensive</strong> — 5 network trips per call (3-way handshake + 2-way teardown)</li>
+          <li>Connection pool = pre-established, reusable connections kept in a blocking queue</li>
+          <li>Always use it for <strong>micro-query workloads</strong>; less impact when queries are slow</li>
+          <li>It's a <strong>library, not a service</strong> — inside the API server</li>
+          <li>Tune <code>max_per_pool = (max_db_conns / max_servers) × 1.2</code></li>
+          <li>Start conservative (min 3–5), monitor, retune</li>
+        </ul>
+      </div>
+
+      <div class="key-takeaway">
+        <h4>Database Scaling — Only 4 Factors</h4>
+        <ul>
+          <li>Memory, CPU, Disk, Network — there is no fifth</li>
+          <li>Identify which factor is your bottleneck, then scale accordingly</li>
+          <li>Pick the right instance class (network-optimized for our online/offline case)</li>
+          <li>Vertical scaling has a ceiling — eventually horizontal scaling (sharding) is needed</li>
+        </ul>
+      </div>
+
+      <div class="key-takeaway">
+        <h4>Soft Delete — Three Reasons Plus One</h4>
+        <ol>
+          <li><strong>Recoverability</strong> — let users undo (Google Drive Trash)</li>
+          <li><strong>Archival</strong> — preserve user content for ML, analytics, business value</li>
+          <li><strong>Audit</strong> — legal/compliance evidence (the police station story)</li>
+          <li><strong>Performance</strong> — avoid B+ tree rebalancing on every delete</li>
+        </ol>
+        <p>And when you do hard-delete: <strong>stagger</strong> across time to minimize impact. Or let the DB handle retention.</p>
+      </div>
+
+      <div class="key-takeaway">
+        <h4>The Recurring Lesson</h4>
+        <p><em>"Don't just draw boxes. Think about implementation."</em> — Whether it's a connection pool, a cron job for soft deletes, or scaling a database, every architectural choice has hidden details. Going deep into those details is what makes you a better engineer.</p>
+      </div>
+    </section>
+
+    <nav class="bottom">
+      <a href="part-1.html">&larr; Part 1: Foundations &amp; Online/Offline</a>
+      <a href="part-3.html">Part 3: Schema details, DateTime, Caching, GDPR &rarr;</a>
+    </nav>
+
+  </main>
+</div>
+
+<script>
+mermaid.initialize({
+  startOnLoad: true,
+  theme: 'base',
+  themeVariables: {
+    primaryColor: '#eff6ff',
+    primaryTextColor: '#0f172a',
+    primaryBorderColor: '#2563eb',
+    lineColor: '#4b5563',
+    secondaryColor: '#f0fdf4',
+    tertiaryColor: '#fffbeb',
+    fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif',
+    fontSize: '16px'
+  },
+  flowchart: {
+    curve: 'basis',
+    padding: 20,
+    nodeSpacing: 50,
+    rankSpacing: 60,
+    htmlLabels: true
+  }
+});
+</script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HLD — High Level Design Notes</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f9fafb;
+    --bg-softer: #f3f4f6;
+    --text: #1f2937;
+    --text-strong: #0f172a;
+    --text-muted: #4b5563;
+    --text-faint: #6b7280;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --blue: #2563eb;
+    --purple: #9333ea;
+    --purple-light: #ede9fe;
+    --purple-text: #6d28d9;
+  }
+
+  html { font-size: 18px; scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    min-height: 100vh;
+  }
+
+  /* ---------------- HEADER ---------------- */
+  header {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header a.back {
+    color: var(--blue);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+  header a.back:hover { background: var(--bg-softer); }
+  header h1 {
+    color: var(--text-strong);
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-left: 4px;
+    letter-spacing: -0.01em;
+  }
+  header .spacer { flex: 1; }
+  header .badge {
+    background: var(--purple-light);
+    border: 1px solid #c4b5fd;
+    color: var(--purple-text);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  /* ---------------- HERO ---------------- */
+  .hero {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 80px 40px 40px;
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--text-strong);
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #2563eb 0%, #9333ea 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* ---------------- CONTAINER ---------------- */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 40px 80px;
+  }
+
+  /* ---------------- SESSION CARD ---------------- */
+  .session-card {
+    background: linear-gradient(135deg, #f0f9ff 0%, #faf5ff 100%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 40px;
+    margin-bottom: 32px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .session-card .session-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .session-card .session-num {
+    background: var(--purple);
+    color: white;
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .session-card .duration {
+    color: var(--text-faint);
+    font-size: 0.85rem;
+  }
+  .session-card h2 {
+    font-size: 1.85rem;
+    color: var(--text-strong);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin-bottom: 12px;
+  }
+  .session-card .session-desc {
+    color: var(--text-muted);
+    font-size: 1.02rem;
+    margin-bottom: 24px;
+    max-width: 700px;
+  }
+
+  /* ---------------- PARTS GRID ---------------- */
+  .parts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .part-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 24px;
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    min-height: 220px;
+  }
+  .part-card:hover {
+    border-color: var(--purple);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(147, 51, 234, 0.12);
+  }
+  .part-card .part-num {
+    color: var(--purple);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 10px;
+  }
+  .part-card h3 {
+    color: var(--text-strong);
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+  .part-card p {
+    color: var(--text-muted);
+    font-size: 0.93rem;
+    line-height: 1.6;
+    margin-bottom: 16px;
+    flex: 1;
+  }
+  .part-card .topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .part-card .topic-tag {
+    background: var(--bg-softer);
+    color: var(--text-muted);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.7rem;
+    font-weight: 500;
+  }
+
+  /* ---------------- UPCOMING ---------------- */
+  .upcoming {
+    background: var(--bg-soft);
+    border: 1px dashed var(--border-strong);
+    border-radius: 20px;
+    padding: 32px 36px;
+    text-align: center;
+    color: var(--text-faint);
+  }
+  .upcoming h2 {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .upcoming p {
+    font-size: 0.95rem;
+  }
+
+  /* ---------------- STATS ---------------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px;
+    margin: 32px 0 48px;
+  }
+  .stat {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    text-align: center;
+  }
+  .stat .num {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--purple);
+    letter-spacing: -0.02em;
+  }
+  .stat .label {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: 4px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-faint);
+    font-size: 0.9rem;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  @media (max-width: 700px) {
+    .hero { padding: 40px 20px 20px; }
+    .hero h1 { font-size: 2.2rem; }
+    .container { padding: 20px 20px 40px; }
+    .session-card { padding: 24px 20px; }
+    .session-card h2 { font-size: 1.4rem; }
+    html { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>HLD Notes</h1>
+  <span class="spacer"></span>
+  <span class="badge">High Level Design</span>
+</header>
+
+<div class="hero">
+  <h1>High Level Design</h1>
+  <p>Detailed notes from the HLD video tutorial — every concept captured, with diagrams, mental models, and trade-off analyses.</p>
+</div>
+
+<div class="container">
+
+  <div class="stats">
+    <div class="stat">
+      <div class="num">1</div>
+      <div class="label">Session covered</div>
+    </div>
+    <div class="stat">
+      <div class="num">3</div>
+      <div class="label">Parts</div>
+    </div>
+    <div class="stat">
+      <div class="num">37+</div>
+      <div class="label">Diagrams</div>
+    </div>
+    <div class="stat">
+      <div class="num">3h&nbsp;7m</div>
+      <div class="label">Video covered</div>
+    </div>
+  </div>
+
+  <!-- SESSION 1 -->
+  <div class="session-card">
+    <div class="session-meta">
+      <span class="session-num">Session 01</span>
+      <span class="duration">3 hours 7 minutes &middot; foundational</span>
+    </div>
+    <h2>Foundational Topics in System Design — I</h2>
+    <p class="session-desc">The introductory session covering the philosophy of system design, two approaches (spiral vs incremental), and a deep practical design of an online/offline indicator system — connection pooling, database scaling, soft deletes, datetime storage, caching, and GDPR.</p>
+
+    <div class="parts-grid">
+
+      <a href="session-01/part-1.html" class="part-card">
+        <div class="part-num">Part 1 of 3</div>
+        <h3>Foundations &amp; Online/Offline Indicator</h3>
+        <p>How to get the most out of the course, two approaches to system design (Spiral vs Incremental), the core principle of system design, and a complete deep-dive design of the online/offline indicator system.</p>
+        <div class="topics">
+          <span class="topic-tag">Course Intro</span>
+          <span class="topic-tag">Online/Offline</span>
+          <span class="topic-tag">Pull vs Push</span>
+          <span class="topic-tag">Redis vs DynamoDB</span>
+          <span class="topic-tag">Vendor Lock-in</span>
+        </div>
+      </a>
+
+      <a href="session-01/part-2.html" class="part-card">
+        <div class="part-num">Part 2 of 3</div>
+        <h3>Connection Pool, DB Scaling, Soft Delete</h3>
+        <p>Connection pooling deep dive (TCP handshake, sizing), the four database scaling factors, blog DB schema design, and soft delete with the famous police station story.</p>
+        <div class="topics">
+          <span class="topic-tag">Connection Pool</span>
+          <span class="topic-tag">TCP Handshake</span>
+          <span class="topic-tag">DB Scaling</span>
+          <span class="topic-tag">Soft Delete</span>
+          <span class="topic-tag">B+ Tree</span>
+        </div>
+      </a>
+
+      <a href="session-01/part-3.html" class="part-card">
+        <div class="part-num">Part 3 of 3</div>
+        <h3>Columns, DateTime, Caching, GDPR</h3>
+        <p>Short vs long text storage, three approaches to storing datetime (with Redbus story), what caching actually is (beyond RAM), GDPR right-to-be-forgotten reality, and important Q&amp;A.</p>
+        <div class="topics">
+          <span class="topic-tag">Column Types</span>
+          <span class="topic-tag">DateTime</span>
+          <span class="topic-tag">Caching</span>
+          <span class="topic-tag">GDPR</span>
+          <span class="topic-tag">Q&amp;A</span>
+        </div>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- COMING SOON -->
+  <div class="upcoming">
+    <h2>Session 02 &mdash; Coming Soon</h2>
+    <p>Real-time communication (WebSockets), where else to place caches, and the remaining foundational topics &mdash; scaling, delegation, concurrency, communication.</p>
+  </div>
+
+</div>
+
+<footer>
+  HLD revision notes &middot; built progressively as the video course unfolds
+</footer>
+
+</body>
+</html>

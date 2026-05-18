@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HLD Session 1 — Part 3 | Columns, DateTime, Caching, GDPR</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f9fafb;
+    --bg-softer: #f3f4f6;
+    --text: #1f2937;
+    --text-strong: #0f172a;
+    --text-muted: #4b5563;
+    --text-faint: #6b7280;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --yellow: #d97706;
+    --yellow-bg: #fffbeb;
+    --purple: #9333ea;
+    --purple-bg: #faf5ff;
+    --orange: #ea580c;
+    --orange-bg: #fff7ed;
+    --orange-text: #9a3412;
+    --code-text: #be185d;
+    --grey: #6b7280;
+    --grey-bg: #f9fafb;
+  }
+
+  html { font-size: 18px; scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern", "liga", "calt";
+  }
+
+  header {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header a.back {
+    color: var(--blue);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+  header a.back:hover { background: var(--bg-softer); }
+  header h1 {
+    color: var(--text-strong);
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-left: 4px;
+    letter-spacing: -0.01em;
+  }
+  header .badge {
+    background: var(--bg-softer);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  header .part-badge {
+    background: #ede9fe;
+    border-color: #c4b5fd;
+    color: #6d28d9;
+  }
+  header .spacer { flex: 1; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    max-width: 1600px;
+    margin: 0 auto;
+    gap: 80px;
+    padding: 0 40px 0 32px;
+  }
+
+  .toc {
+    position: sticky;
+    top: 72px;
+    align-self: start;
+    padding: 40px 0;
+    max-height: calc(100vh - 72px);
+    overflow-y: auto;
+    font-size: 0.88rem;
+  }
+  .toc h3 {
+    color: var(--text-faint);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    margin-bottom: 14px;
+    font-weight: 700;
+    padding-left: 12px;
+  }
+  .toc a {
+    display: block;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    margin-bottom: 1px;
+    line-height: 1.5;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .toc a:hover {
+    background: var(--bg-soft);
+    color: var(--blue);
+    border-left-color: var(--blue);
+  }
+  .toc a.sub {
+    padding-left: 26px;
+    font-size: 0.82rem;
+    color: var(--text-faint);
+  }
+
+  .container {
+    padding: 40px 0 96px;
+    max-width: 920px;
+    width: 100%;
+    margin-left: 0;
+  }
+  section {
+    margin-bottom: 64px;
+    scroll-margin-top: 80px;
+  }
+  section:last-of-type { margin-bottom: 32px; }
+
+  h2 {
+    color: var(--text-strong);
+    font-size: 1.85rem;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--border);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+  h3 {
+    color: var(--text-strong);
+    font-size: 1.32rem;
+    margin: 40px 0 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+  }
+  h3:first-child { margin-top: 0; }
+  h4 {
+    color: var(--text-strong);
+    font-size: 1.05rem;
+    margin: 28px 0 12px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+
+  p {
+    color: var(--text);
+    margin-bottom: 18px;
+    font-size: 1.02rem;
+  }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--text-strong); font-weight: 600; }
+  em { color: var(--text-muted); font-style: italic; }
+
+  ul, ol {
+    padding-left: 26px;
+    margin-bottom: 20px;
+  }
+  li {
+    margin-bottom: 10px;
+    color: var(--text);
+    padding-left: 4px;
+  }
+  li:last-child { margin-bottom: 0; }
+  li strong { color: var(--text-strong); }
+  li ul, li ol { margin-top: 10px; margin-bottom: 0; }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 24px 0;
+    font-size: 0.95rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  th {
+    background: var(--bg-soft);
+    color: var(--text-strong);
+    padding: 14px 18px;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  td {
+    padding: 14px 18px;
+    vertical-align: top;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    line-height: 1.6;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #fcfcfd; }
+
+  .mermaid {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    margin: 28px 0;
+    text-align: center;
+  }
+
+  .mistake, .tip, .mental, .debate, .insight, .story {
+    border-radius: 10px;
+    padding: 22px 26px 22px 26px;
+    margin: 28px 0;
+    position: relative;
+    border: 1px solid transparent;
+  }
+  .mistake::before, .tip::before, .mental::before,
+  .debate::before, .insight::before, .story::before {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+    color: #ffffff;
+  }
+  .mistake p, .tip p, .mental p, .debate p, .insight p, .story p {
+    margin: 0;
+    color: var(--text);
+  }
+  .mistake p + p, .tip p + p, .mental p + p,
+  .debate p + p, .insight p + p, .story p + p { margin-top: 12px; }
+  .mistake ul, .tip ul, .mental ul, .debate ul, .insight ul, .story ul {
+    margin: 12px 0 0;
+    padding-left: 22px;
+  }
+
+  .mistake { background: #fef2f2; border-color: #fecaca; }
+  .mistake::before { content: "Pitfall"; background: var(--red); }
+  .tip { background: #f0fdf4; border-color: #bbf7d0; }
+  .tip::before { content: "Tip"; background: var(--green); }
+  .mental { background: #eff6ff; border-color: #bfdbfe; }
+  .mental::before { content: "Mental Model"; background: var(--blue); }
+  .debate { background: #fffbeb; border-color: #fde68a; }
+  .debate::before { content: "Discussion"; background: var(--yellow); }
+  .insight { background: #faf5ff; border-color: #e9d5ff; }
+  .insight::before { content: "Insight"; background: var(--purple); }
+  .story { background: #f9fafb; border-color: #e5e7eb; }
+  .story::before { content: "Story"; background: var(--grey); }
+  .story p { font-style: italic; color: #374151; }
+
+  .quote {
+    color: var(--orange-text);
+    font-style: italic;
+    font-size: 1.1rem;
+    padding: 28px 32px 28px 72px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    margin: 28px 0;
+    border-radius: 10px;
+    line-height: 1.7;
+    position: relative;
+  }
+  .quote::before {
+    content: "“";
+    position: absolute;
+    top: 14px;
+    left: 22px;
+    font-size: 3.4rem;
+    font-weight: 700;
+    color: #fb923c;
+    line-height: 1;
+    font-style: normal;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  pre {
+    margin: 20px 0;
+    border-radius: 10px;
+    overflow-x: auto;
+    background: #0d1117;
+  }
+  code.hljs {
+    font-size: 0.9rem;
+    padding: 20px 24px !important;
+    border-radius: 10px !important;
+    line-height: 1.6;
+    font-family: "SF Mono", "Monaco", Consolas, "Liberation Mono", monospace;
+  }
+  code:not(.hljs) {
+    background: var(--bg-softer);
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 0.92em;
+    color: var(--code-text);
+    font-family: "SF Mono", "Monaco", Consolas, "Liberation Mono", monospace;
+    font-weight: 500;
+  }
+
+  .key-takeaway {
+    background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%);
+    border: 1px solid #bae6fd;
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 32px 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .key-takeaway h4 {
+    margin-top: 0;
+    color: #0369a1;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    margin-bottom: 14px;
+    font-weight: 700;
+    display: inline-block;
+    padding: 5px 12px;
+    background: #ffffff;
+    border-radius: 999px;
+    border: 1px solid #bae6fd;
+  }
+  .key-takeaway p { font-size: 1rem; }
+  .key-takeaway p:last-child { margin-bottom: 0; }
+  .key-takeaway ul, .key-takeaway ol { margin-bottom: 0; padding-left: 22px; }
+  .key-takeaway li { margin-bottom: 8px; }
+
+  nav.bottom {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 72px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+  }
+  nav.bottom a {
+    color: var(--blue);
+    text-decoration: none;
+    padding: 12px 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: all 0.15s;
+  }
+  nav.bottom a:hover {
+    background: var(--blue-bg);
+    border-color: var(--blue);
+  }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; gap: 0; padding: 0 24px; }
+    .toc { display: none; }
+    .container { padding: 32px 0 64px; max-width: 100%; }
+    h2 { font-size: 1.55rem; }
+    h3 { font-size: 1.2rem; }
+    html { font-size: 17px; }
+    header { padding: 14px 20px; }
+    header h1 { font-size: 1rem; }
+  }
+
+  @media (max-width: 600px) {
+    html { font-size: 16px; }
+    header { gap: 8px; }
+    header .badge { display: none; }
+    header h1 { font-size: 0.95rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="../index.html" class="back">&larr; HLD Home</a>
+  <h1>Foundational Topics — Session 1</h1>
+  <span class="spacer"></span>
+  <span class="badge">HLD</span>
+  <span class="badge part-badge">Part 3 of 3</span>
+</header>
+
+<div class="layout">
+  <aside class="toc">
+    <h3>On This Page</h3>
+    <a href="#overview">Part 3 Overview</a>
+    <a href="#columns">1. Short vs Long Text Columns</a>
+    <a href="#col-short" class="sub">↳ Short text storage</a>
+    <a href="#col-long" class="sub">↳ Long text storage</a>
+    <a href="#col-choose" class="sub">↳ When to use what</a>
+    <a href="#datetime">2. Storing DateTime — 3 Ways</a>
+    <a href="#dt-native" class="sub">↳ As DateTime</a>
+    <a href="#dt-epoch" class="sub">↳ As epoch integer</a>
+    <a href="#dt-custom" class="sub">↳ Custom format (Redbus)</a>
+    <a href="#dt-mysql" class="sub">↳ MySQL's smart format</a>
+    <a href="#dt-tradeoffs" class="sub">↳ Year 2038, timezones</a>
+    <a href="#caching">3. Caching Fundamentals</a>
+    <a href="#cache-def" class="sub">↳ What is a cache (really)</a>
+    <a href="#cache-types" class="sub">↳ Not just RAM</a>
+    <a href="#cache-remote" class="sub">↳ Remote cache</a>
+    <a href="#cache-compress" class="sub">↳ Compression discussion</a>
+    <a href="#cache-vs-db" class="sub">↳ Cache vs DB lookup</a>
+    <a href="#gdpr">4. GDPR &amp; Right to be Forgotten</a>
+    <a href="#gdpr-spec" class="sub">↳ The 1-month rule</a>
+    <a href="#gdpr-real" class="sub">↳ Atlassian incident</a>
+    <a href="#qna">5. Important Q&amp;A</a>
+    <a href="#session-summary">Session 1 — Full Summary</a>
+  </aside>
+
+  <main class="container">
+
+    <section id="overview">
+      <h2>Part 3 Overview</h2>
+      <p>The final stretch of Session 1 zooms even further into the database. We learned the schema design and soft deletes in Part 2 — now we go deeper into <strong>columns themselves</strong>: how text fields are stored, how to store datetime, and finally what caching actually means (hint: it's not just RAM).</p>
+
+      <div class="key-takeaway">
+        <h4>Topics In This Part</h4>
+        <ol>
+          <li><strong>Short text vs Long text</strong> — how databases physically store these differently</li>
+          <li><strong>DateTime storage</strong> — three approaches, real Redbus example, MySQL's clever encoding</li>
+          <li><strong>Caching</strong> — what it actually is (broader than you think), remote caches, compression</li>
+          <li><strong>GDPR</strong> &amp; the reality of "right to be forgotten"</li>
+          <li>Best Q&amp;A insights from the session</li>
+        </ol>
+      </div>
+
+      <div class="quote">"Knowing the database internals is really important. How your database is structuring the data — would soft delete help or not? You need to know answers of that, depending on which you can design the system."</div>
+    </section>
+
+    <section id="columns">
+      <h2>1. Short Text vs Long Text Columns</h2>
+
+      <p>You've used <code>VARCHAR(255)</code> vs <code>TEXT</code> a thousand times. But do you know <strong>what your database actually does</strong> internally? This is a row-storage internals lesson.</p>
+
+      <h3 id="col-short">i) Short Text — Stays In The Row</h3>
+
+      <p>In a row-based database, all columns of a row are stored <strong>together on disk</strong>, in fixed-width slots. Like a C struct.</p>
+
+      <div class="mermaid">
+flowchart LR
+    subgraph Row[One row on disk]
+        direction LR
+        ID[id: int<br/>4 bytes]
+        Email[email: varchar<br/>40 bytes]
+        Name[name: varchar<br/>50 bytes]
+        Bio[bio: varchar<br/>140 bytes]
+    end
+
+    Row --> Stored[All columns sit<br/>together in disk page]
+
+    classDef col fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef result fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+
+    class ID,Email,Name,Bio col
+    class Stored result
+      </div>
+
+      <p>When you query a row, the database does <strong>one disk read</strong> — gets the entire row in one shot. Fast.</p>
+
+      <h3 id="col-long">ii) Long Text — Stored Separately</h3>
+
+      <p>If a column can be huge — say a blog body of 5000+ characters — putting it inline would make every row enormous. Scanning rows would be slow.</p>
+
+      <p>Instead, the database stores the long text in a <strong>separate disk location</strong> and keeps just a <em>reference (pointer)</em> in the row.</p>
+
+      <div class="mermaid">
+flowchart LR
+    subgraph Row[Blog row on disk]
+        direction LR
+        BID[id: int]
+        Title[title: varchar]
+        Ptr[body: POINTER<br/>→ off-page location]
+    end
+
+    Ptr -.->|second disk read needed| LongData[(Long text<br/>stored elsewhere<br/>full blog content)]
+
+    classDef col fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef ptr fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef ext fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#0f172a
+
+    class BID,Title col
+    class Ptr ptr
+    class LongData ext
+      </div>
+
+      <div class="insight">
+        <p>Reading just the row → 1 disk call (fast, gets metadata + pointer).<br>
+        Reading the actual long text → 1 additional disk call (slower).<br>
+        This is <strong>two disk calls</strong> instead of one — but the row itself stays small.</p>
+      </div>
+
+      <h3 id="col-choose">iii) When To Use Which</h3>
+
+      <p>Ask yourself: <strong>"How often do I actually need this column?"</strong></p>
+
+      <table>
+        <tr><th>Column</th><th>Storage Type</th><th>Why</th></tr>
+        <tr><td>email</td><td>Short text (varchar)</td><td>Needed almost every read — keep inline</td></tr>
+        <tr><td>first_name</td><td>Short text</td><td>Needed almost every read</td></tr>
+        <tr><td>bio (140 chars)</td><td>Short text</td><td>Small enough, often shown with user</td></tr>
+        <tr><td>blog body (5000+ chars)</td><td>Long text</td><td>Only shown when user clicks the blog — rare</td></tr>
+        <tr><td>comment (long)</td><td>Long text</td><td>Same reasoning</td></tr>
+      </table>
+
+      <div class="mental">
+        <p>Think of it like a library card vs the actual book. The card has title, author, ID — short, on-hand. The book itself sits on a shelf — only fetched when you actually want to read it.</p>
+      </div>
+
+      <h4>Why not always use long text?</h4>
+      <p>You might wonder: "Long text makes the row smaller and rows scan faster, so why not always use it?"</p>
+
+      <div class="mistake">
+        <p>Because <strong>every read of that column then needs an extra disk call</strong>. For frequently-accessed small fields (like email), that's a huge perf penalty. For rarely-accessed big fields (like blog body), that perf penalty is worth it — and you save row scan speed.</p>
+      </div>
+
+      <div class="key-takeaway">
+        <h4>The Heuristic</h4>
+        <ul>
+          <li>Field accessed frequently or small → <strong>Short text</strong> (inline)</li>
+          <li>Field accessed rarely or huge → <strong>Long text</strong> (off-page)</li>
+        </ul>
+        <p>The DB engine does the internal storage automatically based on the column type you declare. You just need to declare the right type.</p>
+      </div>
+    </section>
+
+    <section id="datetime">
+      <h2>2. Storing DateTime — Three Approaches</h2>
+
+      <p>Every database lets you store datetime. But <em>how</em> you store it changes the performance of your queries dramatically. There are three approaches, each with a trade-off.</p>
+
+      <h3 id="dt-native">i) Approach 1 — Store As Native DateTime</h3>
+
+      <p>The most natural way. Column type = <code>DATETIME</code>. Database handles encoding/decoding for you. The value <em>looks</em> readable when you query:</p>
+
+      <pre><code class="language-sql">SELECT published_at FROM blogs;
+-- 2026-04-02 22:09:01</code></pre>
+
+      <h4>What happens under the hood</h4>
+      <p>The database has to serialize this onto disk in some binary format, then deserialize it back when reading. Worst-case implementations (some databases) store it as a string. To compare two dates, the engine has to:</p>
+
+      <ol>
+        <li>Read string from disk</li>
+        <li>Parse into a datetime object (extract year, month, day, hour, minute, second)</li>
+        <li>Compare structured objects</li>
+      </ol>
+
+      <p>This is <strong>expensive</strong> for queries like <code>WHERE published_at > NOW() - 7 days</code> on millions of rows.</p>
+
+      <div class="mermaid">
+flowchart LR
+    Disk[(Disk: stored as<br/>2026-04-02 22:09:01 string)] -->|read string| Engine[DB Engine]
+    Engine -->|parse year, month,<br/>day, hour, min, sec| Obj[DateTime Object]
+    Obj -->|compare attributes| Result[true or false]
+
+    classDef disk fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#0f172a
+    classDef engine fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef result fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+
+    class Disk disk
+    class Engine,Obj engine
+    class Result result
+      </div>
+
+      <p><strong>Pros:</strong> Readable, intuitive, every language has native datetime support.</p>
+      <p><strong>Cons:</strong> Slow when comparing millions of dates, large on disk (~20 bytes as string).</p>
+
+      <h3 id="dt-epoch">ii) Approach 2 — Store As Epoch Integer</h3>
+
+      <p>Store the datetime as the number of seconds (or milliseconds) since Jan 1, 1970 UTC (the Unix epoch).</p>
+
+      <pre><code class="language-sql">SELECT published_at FROM blogs;
+-- 1743657341</code></pre>
+
+      <h4>The math</h4>
+      <table>
+        <tr><th>Format</th><th>Bytes</th><th>Comparable?</th></tr>
+        <tr><td>String <code>"2026-04-02 22:09:01"</code></td><td>20 bytes</td><td>Slow (parse + compare)</td></tr>
+        <tr><td>Epoch integer <code>1743657341</code></td><td>4 bytes</td><td>Fast (just integer compare)</td></tr>
+      </table>
+
+      <div class="insight">
+        <p><strong>20 bytes → 4 bytes</strong>. 5x storage saving. Plus, integer comparison is the cheapest operation in computing — fundamentally faster than any object comparison.</p>
+      </div>
+
+      <p><strong>Pros:</strong> Lightweight, extremely fast, easy to index, integer ops are the cheapest.</p>
+      <p><strong>Cons:</strong> Looking at <code>1743657341</code> in a debugging session — you have no idea what date that is.</p>
+
+      <h3 id="dt-custom">iii) Approach 3 — Custom Integer Format (the Redbus Story)</h3>
+
+      <p>This is the cleverest one. What if you could keep <em>some</em> readability but still get integer performance?</p>
+
+      <div class="story">
+        <p>In 2016, <strong>Redbus</strong> (bus booking platform) had a production table storing datetime as native DATETIME. It became the performance bottleneck — they were doing massive datetime comparisons that were slowing things down.</p>
+        <p>They wanted to switch to epoch integer for performance. But they had a constraint: their team relied heavily on readable timestamps when debugging via SQL IDE.</p>
+        <p>Crucially, they realized: <strong>they didn't need time-level granularity</strong>. They only needed date level.</p>
+        <p>So they invented a custom format: <code>YYYYMMDD</code> stored as an integer.</p>
+      </div>
+
+      <pre><code class="language-text">2026-04-02 → 20260402 (integer)</code></pre>
+
+      <div class="mermaid">
+flowchart TB
+    A[Custom format: YYYYMMDD as integer]
+    A --> R[Readable?<br/>Yes — 20260402 = 2026-04-02]
+    A --> P[Performant?<br/>Yes — 4-byte integer compare]
+    A --> L[Limitation?<br/>No time granularity<br/>no negative dates]
+
+    classDef start fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef good fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+    classDef warn fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+
+    class A start
+    class R,P good
+    class L warn
+      </div>
+
+      <h4>Why this works</h4>
+      <ul>
+        <li><strong>Readable</strong> — looking at <code>20260402</code>, you can immediately see April 2, 2026</li>
+        <li><strong>Performant</strong> — 4 bytes, integer compare</li>
+        <li><strong>Trade-off accepted</strong> — they lost time granularity, but they didn't need it</li>
+      </ul>
+
+      <div class="quote">"Be creative with your solution. There is no hard rule that you have to use datetime as datetime. There is no hard rule that you only have to use epoch integers. Be open to alter some things — that's where the next level of optimizations come."</div>
+
+      <div class="debate">
+        <p><strong>Student pushback (in the session):</strong> "If I parse the date format on the client side from an epoch integer, I get the same benefit as approach 2 — why bother with approach 3?"</p>
+        <p><strong>Answer:</strong> True — performance-wise, custom format = epoch integer (both are 4-byte integers). The real win is for <em>direct DB queries</em> in IDEs/debuggers when the engineering team often inspects rows manually. It's a workflow trade-off, not a runtime trade-off.</p>
+      </div>
+
+      <div class="mistake">
+        <p><strong>Inflexibility warning:</strong> If you ever need time-level granularity later, this format breaks down. You'd need a migration. Choose this only if you're confident about your access patterns.</p>
+      </div>
+
+      <h3 id="dt-mysql">iv) MySQL's Smart DateTime Format</h3>
+
+      <p>The instructor strongly recommends reading <strong>MySQL's official documentation on DateTime storage</strong>. The way MySQL serializes datetime is impressive engineering.</p>
+
+      <div class="insight">
+        <p>"MySQL's DateTime format covers from BCE to 9999 AD in a very compressed way (around 5–8 bytes). It tries to balance readability, performance, and range — without limiting you to the 32-bit epoch range. It's mind-blowingly awesome."</p>
+      </div>
+
+      <div class="tip">
+        <p>Always read <strong>official documentation</strong>, not random blog posts. The official docs explain WHY a design decision was made — invaluable for system design intuition.</p>
+      </div>
+
+      <h3 id="dt-tradeoffs">v) Year 2038 &amp; Timezone Pitfalls</h3>
+
+      <h4>The 32-bit epoch problem</h4>
+
+      <p>A 32-bit signed integer maxes out at ~2.1 billion. In epoch seconds, that's <strong>January 19, 2038</strong>. After that, integer overflows. This is the famous <strong>Year 2038 problem</strong> (Y2038).</p>
+
+      <div class="mermaid">
+flowchart LR
+    Now[Today] -->|epoch seconds<br/>increasing| Y2038[Jan 19, 2038<br/>32-bit max reached]
+    Y2038 -->|overflow| Bad[Time wraps to<br/>negative ❌]
+
+    classDef ok fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+    classDef warn fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef bad fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#0f172a
+
+    class Now ok
+    class Y2038 warn
+    class Bad bad
+      </div>
+
+      <p><strong>Solutions:</strong></p>
+      <ul>
+        <li>Use 64-bit integers (8 bytes instead of 4) — but doubles storage</li>
+        <li>Use a database's native datetime format which compresses better (like MySQL's)</li>
+      </ul>
+
+      <h4>Timezones — Always UTC</h4>
+
+      <p>If you store epoch integer, you also lose explicit timezone info. The same epoch represents different wall-clock times in different timezones.</p>
+
+      <div class="tip">
+        <p><strong>The rule:</strong> Store <strong>UTC</strong> in the database. Always. Convert to the user's local timezone <em>only at the rendering layer</em>. Forgetting this = bugs that wake people up at 3 AM.</p>
+      </div>
+
+      <div class="quote">"Everyone has been through this. I have burned my hands with timezones."</div>
+    </section>
+
+    <section id="caching">
+      <h2>3. Caching — Much Broader Than RAM</h2>
+
+      <p>"Cache" is one of the most misunderstood concepts. Almost everyone defaults to thinking "in-memory caching with Redis." That's only one form.</p>
+
+      <h3 id="cache-def">i) What Caching Actually Is</h3>
+
+      <div class="key-takeaway">
+        <h4>The Real Definition</h4>
+        <p>A cache is <strong>anything that helps you avoid a heavy operation</strong>. That's it.</p>
+        <p>The "heavy operation" can be:</p>
+        <ul>
+          <li><strong>Expensive disk I/O</strong></li>
+          <li><strong>Expensive network I/O</strong></li>
+          <li><strong>Expensive CPU computation</strong></li>
+        </ul>
+      </div>
+
+      <div class="insight">
+        <p>"Dynamic programming memoization is caching. Classic caching." — Even <strong>memoization</strong> in algorithms is a form of caching.</p>
+      </div>
+
+      <h3 id="cache-types">ii) Cache Can Live Anywhere — Not Just RAM</h3>
+
+      <p>Most tutorials say "cache in RAM because RAM is fast." That's only half the story.</p>
+
+      <p>The principle: <strong>cache somewhere FASTER than the original source.</strong></p>
+
+      <div class="mermaid">
+flowchart TB
+    Op([Cache something to avoid]) --> D[Expensive Disk I/O]
+    Op --> N[Expensive Network I/O]
+    Op --> C[Expensive Computation]
+
+    D -->|store in| DC[RAM<br/>faster than disk]
+    N -->|store on| NC[Local Disk<br/>faster than network call]
+    C -->|store anywhere<br/>compute once| CC[RAM, disk, or DB]
+
+    classDef start fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef op fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef result fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+
+    class Op start
+    class D,N,C op
+    class DC,NC,CC result
+      </div>
+
+      <p>If your original source is a slow remote API → caching even on local disk is faster than calling that API. Disk is "fast" relative to network.</p>
+
+      <div class="mental">
+        <p>The four resources in computer science: <strong>RAM, CPU, Disk, Network</strong>. Caching is about trading a slower resource for a faster one. Pick what's fast <em>relative to</em> the slow thing you're avoiding.</p>
+      </div>
+
+      <h3 id="cache-remote">iii) Remote Cache — The Standard Architecture</h3>
+
+      <p>For our Medium-like blog app, where do we place the cache?</p>
+
+      <div class="mermaid">
+flowchart LR
+    Client[Client] --> LB[Load Balancer]
+    LB --> A1[API Server 1]
+    LB --> A2[API Server 2]
+    LB --> A3[API Server 3]
+    A1 --> Cache[(Remote Cache<br/>e.g., Redis)]
+    A2 --> Cache
+    A3 --> Cache
+    Cache -->|cache miss| DB[(Database)]
+    DB --> Cache
+    Cache --> A1
+
+    classDef client fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef server fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+    classDef cache fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef db fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,color:#0f172a
+
+    class Client client
+    class LB,A1,A2,A3 server
+    class Cache cache
+    class DB db
+      </div>
+
+      <h4>How requests flow</h4>
+      <ol>
+        <li>Request hits API server (via load balancer)</li>
+        <li>API server checks remote cache first</li>
+        <li>Cache hit → return immediately (fast, no DB query)</li>
+        <li>Cache miss → query the DB → store result in cache → return</li>
+        <li>Next request for the same data → cache hit → fast</li>
+      </ol>
+
+      <div class="insight">
+        <p>"<strong>Remote</strong> means any API server (1, 2, or 3) can talk to it. Everyone reads from the same single cache copy. No duplication."</p>
+      </div>
+
+      <h4>What this saves</h4>
+      <ul>
+        <li>Expensive multi-table joins to render a blog</li>
+        <li>Repeated DB load when the same blog is read many times (popular content)</li>
+        <li>Frees DB CPU/network for other queries</li>
+      </ul>
+
+      <h4>Logical vs physical placement</h4>
+      <p>Logically: cache sits <em>between</em> API server and DB.<br>
+      Physically: cache is a separate remote node API servers talk to directly (it's a network call too).</p>
+
+      <h3 id="cache-compress">iv) Cache Compression — Worth It?</h3>
+
+      <p>A student asked: "Should we compress data before storing in the cache, to save memory?"</p>
+
+      <div class="debate">
+        <p><strong>Why it sounds appealing:</strong> Storing 10 KB blog content in cache → compress to 1 KB → 10x more entries fit in same RAM.</p>
+        <p><strong>The trade-off:</strong> Every read/write incurs CPU cost for compress/decompress. For small fields like email, compression hurts performance more than it helps.</p>
+      </div>
+
+      <div class="key-takeaway">
+        <h4>When to compress</h4>
+        <p>Compress only if the data is <strong>large</strong> (KB+ range) AND the CPU cost of decompression is much less than the I/O savings.</p>
+        <p>For tiny fields (emails, status flags) — no benefit.</p>
+        <p>For blog bodies, JSON payloads — sometimes yes.</p>
+      </div>
+
+      <h4>Where should compression happen?</h4>
+
+      <div class="mistake">
+        <p>The cache itself shouldn't do compression. Why? Because the data still travels uncompressed over the network from app → cache. You'd save RAM but waste network bandwidth.</p>
+      </div>
+
+      <div class="tip">
+        <p><strong>Compress in your application code</strong> before sending to cache. That way the network transfer is also compressed → win on RAM AND network.</p>
+      </div>
+
+      <div class="mermaid">
+flowchart LR
+    App1[App: 10 KB data] -->|compress| App2[App: 1 KB compressed]
+    App2 -->|network: 1 KB| Cache[(Cache stores 1 KB)]
+    Cache -->|network: 1 KB| App3[App reads]
+    App3 -->|decompress| Final[App uses: 10 KB]
+
+    classDef app fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef cache fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef good fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+
+    class App1,App3 app
+    class App2,Final good
+    class Cache cache
+      </div>
+
+      <h3 id="cache-vs-db">v) Why Not Just Store Pre-computed Results in a DB Table?</h3>
+
+      <p>Another student question: "Instead of a separate Redis cache, why can't we put pre-computed results in a database table?"</p>
+
+      <p>Valid question. Let's compare carefully.</p>
+
+      <table>
+        <tr><th>Aspect</th><th>Redis Cache</th><th>DB Table for Pre-computed</th></tr>
+        <tr><td>Connection setup</td><td>Persistent (pooled)</td><td>Persistent (pooled)</td></tr>
+        <tr><td>Storage</td><td>In-memory (RAM)</td><td>On-disk</td></tr>
+        <tr><td>Read time</td><td>Direct memory access</td><td>Disk I/O + B+ tree traversal (log N)</td></tr>
+        <tr><td>Small reads (10-15 bytes)</td><td>Very fast</td><td>Slow — disk read overhead dominates</td></tr>
+        <tr><td>Large reads (1 KB+)</td><td>Fast</td><td>Reasonable (one disk page)</td></tr>
+        <tr><td>Capacity</td><td>Limited by RAM</td><td>Limited by disk (much larger)</td></tr>
+        <tr><td>Cost</td><td>RAM is expensive</td><td>Disk is cheap</td></tr>
+      </table>
+
+      <div class="key-takeaway">
+        <h4>Verdict</h4>
+        <p>Both can work. Redis is faster for small frequent reads. DB-as-cache works when you have lots of cached data and don't need ultra-low latency.</p>
+        <p><strong>The instructor's bigger point:</strong> the rigid stereotype that "Redis = cache only, SQL = relational only" is wrong. Use what fits the access pattern.</p>
+      </div>
+
+      <div class="quote">"This rigid stereotype that people have — Redis is only used as cache, DynamoDB is only used for this, SQL is just used for that. It just depends on how you know how to leverage a particular tech."</div>
+
+      <h4>Tomorrow's exercise (from the session)</h4>
+      <p>The instructor assigned a brainstorming activity: <strong>find all possible places where you can use caching in a system architecture diagram.</strong> One famous past attendee at Goldman Sachs applied a non-obvious caching place and got massive performance gains — manager approved his proposal. (Likely covered in Session 2.)</p>
+    </section>
+
+    <section id="gdpr">
+      <h2>4. GDPR &amp; Right To Be Forgotten</h2>
+
+      <p>GDPR (General Data Protection Regulation) is a European regulation that gives users the right to demand their data be deleted permanently from a platform — the so-called <strong>"right to be forgotten"</strong>.</p>
+
+      <h3 id="gdpr-spec">i) What GDPR Actually Requires</h3>
+
+      <div class="mermaid">
+flowchart LR
+    U[User files<br/>right-to-be-forgotten ticket] --> Plat[Platform]
+    Plat -->|within 1 month| Delete[Hard delete<br/>all PII from systems]
+    Delete --> Verify[User data physically gone<br/>from transactional systems]
+
+    classDef user fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
+    classDef step fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef done fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
+
+    class U user
+    class Plat,Delete step
+    class Verify done
+      </div>
+
+      <ul>
+        <li>User can demand: "Delete all my data from your platform."</li>
+        <li>Platform has up to <strong>1 month</strong> to comply (some interpretations say 30 days, some less)</li>
+        <li>Platform must hard-delete PII (personally identifiable information)</li>
+        <li>Even if the user had harassed someone, they can still file this — but legal cases run in parallel</li>
+      </ul>
+
+      <div class="story">
+        <p>"I built GDPR compliance for a startup," said the instructor. "It took me two months to make our entire infrastructure GDPR-compliant. I had to track every place PII could be stored — that's why I know the details."</p>
+      </div>
+
+      <h3 id="gdpr-real">ii) The Reality — Hidden Copies Everywhere</h3>
+
+      <p>You hard-delete from the main database. But what about:</p>
+
+      <ul>
+        <li>Daily backup snapshots from the last year</li>
+        <li>Application logs containing user IDs</li>
+        <li>Analytics warehouses</li>
+        <li>Search indexes</li>
+        <li>CDN-cached pages</li>
+        <li>Email archives</li>
+      </ul>
+
+      <p>No company actually deletes every copy. They'd have to rewrite every backup snapshot, which is infeasible.</p>
+
+      <div class="story">
+        <p><strong>The Atlassian outage tells the story:</strong> Atlassian once had a mega outage where data was hard-deleted. It took them <strong>14 days to recover</strong>. How? They restored from snapshots.</p>
+        <p>If they had truly hard-deleted everything as GDPR implies, recovery would be impossible. So clearly, even after a "hard delete," historical snapshots exist somewhere. They're just replaying old snapshots.</p>
+      </div>
+
+      <div class="insight">
+        <p><strong>The truth:</strong> Hard delete is performed on transactional systems where it's tracked. Snapshots, logs, and other systems likely still have traces — but they're "out of band" enough that GDPR compliance isn't strictly violated in practice. Legal teams help navigate this gray area.</p>
+      </div>
+
+      <p>So when a user requests "forget me":</p>
+      <ul>
+        <li>Their PII disappears from your transactional database (the customer-facing one) ✅</li>
+        <li>They can't be looked up via your app anymore ✅</li>
+        <li>Backup snapshots from a year ago might still contain them (gray area)</li>
+        <li>If you need to legally recover that data for a court case — there are "hacks" using snapshots</li>
+      </ul>
+
+      <div class="quote">"Legal team helps you with this to navigate through this compliance part. But you just try to maximize what you can. It's not fake — I had to do it. That's why I know all these hacks to navigate."</div>
+
+      <h3>Soft Delete Recap — Why It Helps GDPR</h3>
+
+      <p>Connecting back to Part 2's soft delete:</p>
+
+      <ol>
+        <li>User clicks "delete" → soft delete (still recoverable in case of mistake)</li>
+        <li>Periodic archive job → move to S3 (in case ML, audit later)</li>
+        <li>GDPR request → hard delete from transactional + archive</li>
+        <li>Stagger the deletes to avoid DB load</li>
+      </ol>
+    </section>
+
+    <section id="qna">
+      <h2>5. Important Q&amp;A Captured</h2>
+
+      <p>Some of the best learnings came from the audience Q&amp;A. Captured here so you don't have to rewatch.</p>
+
+      <h3>Q: Should you scale a DB based on connections or data size?</h3>
+      <div class="debate">
+        <p><strong>Answer:</strong> Depends on the access pattern.</p>
+        <p>If your queries are <strong>micro reads/writes</strong> (like our heartbeat update), they're fast individually — so what saturates is the <em>number of concurrent connections</em>. Scale by network capacity.</p>
+        <p>If your queries are <strong>heavy aggregations</strong> joining many tables, the average query time is long — so what saturates is CPU and memory. Scale by compute.</p>
+      </div>
+
+      <h3>Q: After we set TTL of 30s on Redis, what if more requests come in than max connections?</h3>
+      <div class="debate">
+        <p><strong>Answer:</strong> Blocks. The request waits for any existing connection to free up. If your database has a hard cap, vertically scale the DB or add more DB nodes (sharding) — covered next week.</p>
+      </div>
+
+      <h3>Q: What about HTTP keep-alive? Doesn't that make HTTP stateful?</h3>
+      <div class="debate">
+        <p><strong>Answer:</strong> HTTP is <em>designed</em> stateless, but persistent connections can be created via the <code>keep-alive</code> header. The server doesn't terminate the connection after responding. This lets multiple requests share a single TCP connection (the basis for HTTP/1.1 persistent connections and HTTP/2 multiplexing).</p>
+        <p>But fundamentally, think of HTTP as stateless. WebSockets (covered next week) are designed for true stateful persistent connections.</p>
+      </div>
+
+      <h3>Q: Should I configure persistence on Redis if I use it as a primary DB?</h3>
+      <div class="debate">
+        <p><strong>Answer:</strong> Yes — Redis supports AOF (Append-Only File) for durability. With AOF, you can use Redis as a primary database with zero (or minimal) data loss. The question becomes: do you need the features Redis offers? If yes, no reason not to.</p>
+      </div>
+
+      <h3>Q: I never used connection pooling — how do I learn?</h3>
+      <div class="tip">
+        <p><strong>Action item from the instructor:</strong> Today, write a Hello World program with connection pooling against a local database. Try connecting to MySQL or Postgres using a connection pool library. Configure min/max. Observe behavior. You'll learn 10x more than from any tutorial.</p>
+      </div>
+
+      <h3>Q: Where do database indexes live — RAM or disk?</h3>
+      <div class="debate">
+        <p><strong>Answer:</strong> <strong>Always on disk</strong> — that's the durable storage. The database may load some index pages into RAM for hot lookups, but the index itself lives on disk. Worst case for index lookup is reading from disk; best case is when the relevant pages are cached in RAM.</p>
+      </div>
+
+      <h3>Q: Does Google have to worry about vendor lock-in?</h3>
+      <div class="debate">
+        <p><strong>Answer:</strong> No. Google IS its own cloud vendor. They never move off their own infrastructure. Vendor lock-in is a non-issue.</p>
+      </div>
+
+      <h3>Q: What's a real consideration not yet discussed for picking Redis vs DynamoDB?</h3>
+      <div class="insight">
+        <p><strong>Talent availability.</strong> Proprietary tech (TigerGraph, DynamoDB) has a small talent pool. Open source (Neo4j, Redis) has a large pool. As a manager scaling a team, hiring engineers who already know your stack matters. This is often why mature orgs lean open source.</p>
+      </div>
+    </section>
+
+    <section id="session-summary">
+      <h2>Session 1 — Full Summary</h2>
+
+      <div class="key-takeaway">
+        <h4>Mindset Lessons</h4>
+        <ul>
+          <li>Don't draw boxes — go into implementation details</li>
+          <li>Don't have rigid affinity to tech. Understand core property first</li>
+          <li>Every architectural choice is a trade-off — document why you chose</li>
+          <li>The devil lies in the details. Always implement the core of any system</li>
+        </ul>
+      </div>
+
+      <div class="key-takeaway">
+        <h4>Patterns Established</h4>
+        <ul>
+          <li>Two approaches: <strong>Spiral</strong> (when you know the system) vs <strong>Incremental</strong> (when uncertain)</li>
+          <li>Batch endpoints > Single-item endpoints when the UI shows multiple items</li>
+          <li>Heartbeats are periodic — you can't trust "logout" signals</li>
+          <li>Absence-as-state — if you only need a binary, missing entry = false</li>
+          <li>Offload to database features (TTL, retention) instead of writing cron jobs</li>
+          <li>Connection pooling is essential for any micro-query workload</li>
+        </ul>
+      </div>
+
+      <div class="key-takeaway">
+        <h4>Database Internals Touched</h4>
+        <ul>
+          <li>Short text stored inline, long text stored off-page</li>
+          <li>DateTime: native (readable, slow) / epoch (fast, opaque) / custom format (Redbus trick)</li>
+          <li>Soft delete preserves B+ tree balance — performance bonus</li>
+          <li>Database limited by: memory, CPU, disk, or network — pick the right scaling instance</li>
+        </ul>
+      </div>
+
+      <div class="key-takeaway">
+        <h4>Trade-Off Dimensions Always In Play</h4>
+        <ul>
+          <li>Open source vs proprietary</li>
+          <li>Self-hosted vs managed</li>
+          <li>Vendor lock-in (cost, security, competition, talent)</li>
+          <li>Persistence vs ephemeral</li>
+          <li>Future extensibility (advanced data structures)</li>
+          <li>Time sensitivity (persistent connections matter)</li>
+          <li>Team size and expertise</li>
+          <li>Readability vs performance vs storage</li>
+        </ul>
+      </div>
+
+      <div class="key-takeaway">
+        <h4>What's Coming In Session 2</h4>
+        <ul>
+          <li>Brainstorming: where else can you place a cache?</li>
+          <li>Slack-style real-time communication (WebSockets)</li>
+          <li>The remaining four foundational topics: <strong>Scaling, Delegation, Concurrency, Communication</strong></li>
+          <li>Strong consistency vs eventual consistency</li>
+          <li>Sharding and horizontal scaling</li>
+        </ul>
+      </div>
+
+      <div class="quote">"Spend some time today going through this. Find possible places where you can use a cache, with an example. Tomorrow we'll have this discussion. This hopefully sparks a lot of interesting hacks people have applied to get max performance out of their system."</div>
+    </section>
+
+    <nav class="bottom">
+      <a href="part-2.html">&larr; Part 2: Connection Pool &amp; DB Scaling</a>
+      <a href="../index.html">↑ HLD Home</a>
+    </nav>
+
+  </main>
+</div>
+
+<script>
+mermaid.initialize({
+  startOnLoad: true,
+  theme: 'base',
+  themeVariables: {
+    primaryColor: '#eff6ff',
+    primaryTextColor: '#0f172a',
+    primaryBorderColor: '#2563eb',
+    lineColor: '#4b5563',
+    secondaryColor: '#f0fdf4',
+    tertiaryColor: '#fffbeb',
+    fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif',
+    fontSize: '16px'
+  },
+  flowchart: {
+    curve: 'basis',
+    padding: 20,
+    nodeSpacing: 50,
+    rankSpacing: 60,
+    htmlLabels: true
+  }
+});
+</script>
+<script>hljs.highlightAll();</script>
+</body>
+</html>
